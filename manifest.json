@@ -1,5 +1,5 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "Yamaha AVR Remote",
   "version": "1.1.1",
   "description": "Control your Yamaha AV receiver from the browser",
@@ -10,7 +10,7 @@
     "96": "icons/icon-96.png",
     "128": "icons/icon-128.png"
   },
-  "browser_action": {
+  "action": {
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
@@ -20,9 +20,13 @@
   },
   "background": {
     "scripts": ["background/service-worker.js"],
-    "persistent": false
+    "service_worker": "background/service-worker.js"
   },
-  "permissions": ["storage", "http://*/*"],
+  "permissions": ["storage"],
+  "host_permissions": ["http://*/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
   "browser_specific_settings": {
     "gecko": {
       "id": "yamaha-avr-remote@localhost",

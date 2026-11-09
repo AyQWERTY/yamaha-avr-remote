@@ -57,7 +57,7 @@ There is no build step — the XPI is the source itself (plain HTML/CSS/JS).
 
 ## Project layout
 
-- `manifest.json` — MV2 manifest, `storage` + `http://*/*` permissions
+- `manifest.json` — MV3 manifest, `storage` permission and `http://*/*` host permission
 - `background/service-worker.js` — all HTTP calls to the receiver API
 - `popup/` — popup UI and state (`api.js` fetches/caches features,
   `controls.js` wires up the controls, `state.js` holds state and storage)
