@@ -2,9 +2,9 @@
   "name": "yamaha-avr-remote",
   "version": "1.1.1",
   "scripts": {
-    "dev": "web-ext run --ignore-files=tmp --ignore-files=assets --ignore-files=AGENTS.md --ignore-files=package.json --ignore-files=package-lock.json --ignore-files=icons/generate-icons.mjs",
-    "lint": "web-ext lint --ignore-files=tmp --ignore-files=assets --ignore-files=AGENTS.md --ignore-files=package.json --ignore-files=package-lock.json --ignore-files=icons/generate-icons.mjs",
-    "build": "web-ext build --overwrite-dest --ignore-files=tmp --ignore-files=assets --ignore-files=AGENTS.md --ignore-files=package.json --ignore-files=package-lock.json --ignore-files=icons/generate-icons.mjs",
+    "dev": "web-ext run --ignore-files=tmp --ignore-files=docs --ignore-files=assets --ignore-files=AGENTS.md --ignore-files=package.json --ignore-files=package-lock.json --ignore-files=icons/generate-icons.mjs",
+    "lint": "web-ext lint --ignore-files=tmp --ignore-files=docs --ignore-files=assets --ignore-files=AGENTS.md --ignore-files=package.json --ignore-files=package-lock.json --ignore-files=icons/generate-icons.mjs",
+    "build": "web-ext build --overwrite-dest --ignore-files=tmp --ignore-files=docs --ignore-files=assets --ignore-files=AGENTS.md --ignore-files=package.json --ignore-files=package-lock.json --ignore-files=icons/generate-icons.mjs",
     "icons": "node icons/generate-icons.mjs"
   },
   "devDependencies": {
