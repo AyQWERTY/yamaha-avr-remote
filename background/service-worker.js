@@ -10,7 +10,7 @@ const BASE_URL = "http://";
  */
 function getYamahaIp() {
   return new Promise((resolve, reject) => {
-    chrome.storage.sync.get(STORAGE_IP_KEY, (data) => {
+    chrome.storage.local.get(STORAGE_IP_KEY, (data) => {
       if (data[STORAGE_IP_KEY]) {
         resolve(data[STORAGE_IP_KEY]);
       } else {
@@ -35,7 +35,7 @@ function setYamahaIp(ip) {
       reject(new Error("Invalid IP address format"));
       return;
     }
-    chrome.storage.sync.set({ [STORAGE_IP_KEY]: ip }, () => {
+    chrome.storage.local.set({ [STORAGE_IP_KEY]: ip }, () => {
       if (chrome.runtime.lastError) {
         reject(chrome.runtime.lastError);
       } else {

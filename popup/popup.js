@@ -39,8 +39,12 @@ function resetConnection() {
   controls.beginConnection(); // invalidate any in-flight connect
   controls.resetUI();
   api.invalidateFeatures();
-  chrome.storage.sync.remove(["yamahaIp", "yamahaModel"]);
-  chrome.storage.local.remove([FEATURES_CACHE_KEY, LAST_SOUND_PROGRAM_KEY]);
+  chrome.storage.local.remove([
+    "yamahaIp",
+    "yamahaModel",
+    FEATURES_CACHE_KEY,
+    LAST_SOUND_PROGRAM_KEY,
+  ]);
 }
 
 async function connect(ip) {
@@ -77,7 +81,7 @@ async function connect(ip) {
 
   // Load saved IP from storage
   const stored = await new Promise((resolve) => {
-    chrome.storage.sync.get("yamahaIp", (data) => resolve(data.yamahaIp));
+    chrome.storage.local.get("yamahaIp", (data) => resolve(data.yamahaIp));
   });
 
   if (stored) {

@@ -158,7 +158,9 @@ async function ensureModelName(gen) {
   const receiverNameEl = document.getElementById("receiverName");
 
   const stored = await new Promise((resolve) => {
-    chrome.storage.sync.get("yamahaModel", (data) => resolve(data.yamahaModel));
+    chrome.storage.local.get("yamahaModel", (data) =>
+      resolve(data.yamahaModel),
+    );
   });
   if (stored) {
     receiverNameEl.textContent = `Yamaha ${stored}`;
@@ -170,7 +172,7 @@ async function ensureModelName(gen) {
     const model = response?.data?.model_name;
     // The receiver may have changed in the meantime (IP edit) — do not save a stale model
     if (model && isCurrentConnection(gen)) {
-      await chrome.storage.sync.set({ yamahaModel: model });
+      await chrome.storage.local.set({ yamahaModel: model });
       receiverNameEl.textContent = `Yamaha ${model}`;
     }
   } catch (err) {
