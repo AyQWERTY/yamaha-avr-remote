@@ -1,7 +1,12 @@
 import { state, FEATURES_CACHE_KEY, LAST_SOUND_PROGRAM_KEY } from "./state.js";
 import * as api from "./api.js";
 import * as controls from "./controls.js";
-import { isValidIp, setStatus } from "./utils.js";
+import {
+  isValidIp,
+  setStatus,
+  dataConsentGranted,
+  DATA_CONSENT_PERMISSION,
+} from "./utils.js";
 
 let autoTestTimer = null;
 
@@ -47,6 +52,14 @@ function resetConnection() {
   ]);
 }
 
+/**
+ * The user declined the optional data collection permission: background
+ * status polling is off, so the header needs a nudge to re-enable it.
+ */
+function showConsentNotice() {
+  document.getElementById("consentNotice").hidden = false;
+}
+
 async function connect(ip) {
   const gen = controls.beginConnection();
   setStatus("Connecting...", "connecting");
@@ -79,6 +92,8 @@ async function connect(ip) {
 
   const ipInput = document.getElementById("ipInput");
 
+  if (!(await dataConsentGranted())) showConsentNotice();
+
   // Load saved IP from storage
   const stored = await new Promise((resolve) => {
     chrome.storage.local.get("yamahaIp", (data) => resolve(data.yamahaIp));
@@ -90,6 +105,17 @@ async function connect(ip) {
   } else {
     setStatus("Not connected", "");
   }
+
+  document.getElementById("consentEnable").addEventListener("click", () => {
+    // permissions.request() only prompts when called from a user-activated
+    // handler, so it has to run here rather than in the background script.
+    // The request is issued before window.close() so the popup panel does not
+    // cover the prompt.
+    browser.permissions.request({
+      data_collection: [DATA_CONSENT_PERMISSION],
+    });
+    window.close();
+  });
 
   // Debounced IP input handler
   ipInput.addEventListener("input", () => {
@@ -109,7 +135,6 @@ async function connect(ip) {
     }
 
     clearAutoTestTimer();
-    setStatus("Connecting...", "connecting");
     autoTestTimer = setTimeout(() => {
       resetConnection();
       connect(ip);

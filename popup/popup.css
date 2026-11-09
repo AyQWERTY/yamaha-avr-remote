@@ -219,6 +219,37 @@ body {
     user-select: none;
 }
 
+.consent-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: hsla(35, 60%, 52%, 0.12);
+    border-bottom: 1px solid var(--border);
+    color: var(--text-sec);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.consent-notice[hidden] {
+    display: none;
+}
+
+.consent-notice button {
+    flex: 0 0 auto;
+    border: 1px solid var(--border-focus);
+    background: var(--tint-muted);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.consent-notice button:hover {
+    background: hsla(var(--hue), var(--sat), 65%, 0.25);
+}
+
 .page {
     display: flex;
     flex-direction: column;

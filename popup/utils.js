@@ -23,6 +23,21 @@ export function isValidIp(ip) {
   });
 }
 
+// Firefox built-in data collection consent. Only the background status
+// polling is optional; commands the user triggers are the add-on's purpose.
+export const DATA_CONSENT_PERMISSION = "technicalAndInteraction";
+
+/**
+ * Whether the user granted the optional data collection permission.
+ * A missing `data_collection` key means the browser predates the feature.
+ */
+export async function dataConsentGranted() {
+  // The legacy `chrome` alias does not implement getAll() in Firefox.
+  const perms = await browser.permissions.getAll();
+  if (!perms?.data_collection) return true;
+  return perms.data_collection.includes(DATA_CONSENT_PERMISSION);
+}
+
 /**
  * Set the footer status text, its tooltip, and the page lock.
  * The page stays locked (blurred) until the status is 'connected'.
