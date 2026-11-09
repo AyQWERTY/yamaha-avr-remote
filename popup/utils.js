@@ -21,6 +21,11 @@ export function isValidIp(ip) {
 // polling is optional; commands the user triggers are the add-on's purpose.
 export const DATA_CONSENT_PERMISSION = "technicalAndInteraction";
 
+// Match patterns cannot express a private subnet and the receiver IP is
+// user-typed, so the manifest grants all http origins and the popup warns
+// when the user has revoked that access in extension settings.
+export const RECEIVER_HOST_PATTERN = "http://*/*";
+
 /**
  * Whether the user granted the optional data collection permission.
  * A missing `data_collection` key means the browser predates the feature.
@@ -29,6 +34,10 @@ export async function dataConsentGranted() {
   const perms = await browser.permissions.getAll();
   if (!perms?.data_collection) return true;
   return perms.data_collection.includes(DATA_CONSENT_PERMISSION);
+}
+
+export async function hostPermissionGranted() {
+  return browser.permissions.contains({ origins: [RECEIVER_HOST_PATTERN] });
 }
 
 /**

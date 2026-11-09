@@ -5,7 +5,9 @@ import {
   isValidIp,
   setStatus,
   dataConsentGranted,
+  hostPermissionGranted,
   DATA_CONSENT_PERMISSION,
+  RECEIVER_HOST_PATTERN,
 } from "./utils.js";
 
 let autoTestTimer = null;
@@ -52,12 +54,8 @@ function resetConnection() {
   ]);
 }
 
-/**
- * The user declined the optional data collection permission: background
- * status polling is off, so the header needs a nudge to re-enable it.
- */
-function showConsentNotice() {
-  document.getElementById("consentNotice").hidden = false;
+function showNotice(id) {
+  document.getElementById(id).hidden = false;
 }
 
 async function connect(ip) {
@@ -92,7 +90,8 @@ async function connect(ip) {
 
   const ipInput = document.getElementById("ipInput");
 
-  if (!(await dataConsentGranted())) showConsentNotice();
+  if (!(await dataConsentGranted())) showNotice("consentNotice");
+  if (!(await hostPermissionGranted())) showNotice("hostNotice");
 
   // Load saved IP from storage
   const { yamahaIp } = await browser.storage.local.get("yamahaIp");
@@ -104,14 +103,19 @@ async function connect(ip) {
     setStatus("Not connected", "");
   }
 
+  // permissions.request() only prompts when called from a user-activated
+  // handler, so it has to run here rather than in the background script.
+  // The request is issued before window.close() so the popup panel does not
+  // cover the prompt.
   document.getElementById("consentEnable").addEventListener("click", () => {
-    // permissions.request() only prompts when called from a user-activated
-    // handler, so it has to run here rather than in the background script.
-    // The request is issued before window.close() so the popup panel does not
-    // cover the prompt.
     browser.permissions.request({
       data_collection: [DATA_CONSENT_PERMISSION],
     });
+    window.close();
+  });
+
+  document.getElementById("hostEnable").addEventListener("click", () => {
+    browser.permissions.request({ origins: [RECEIVER_HOST_PATTERN] });
     window.close();
   });
 

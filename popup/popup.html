@@ -71,14 +71,17 @@
             </button>
         </header>
 
-        <div id="consentNotice" class="consent-notice" hidden>
+        <div id="consentNotice" class="notice" hidden>
+            <p>Automatic status refresh is off.</p>
+            <button id="consentEnable" type="button">Enable</button>
+        </div>
+
+        <div id="hostNotice" class="notice" hidden>
             <p>
-                Automatic status refresh is off. Allow data collection, then
-                reopen the popup.
+                The extension has no network access, so it cannot reach the
+                receiver.
             </p>
-            <button id="consentEnable" type="button">
-                Enable automatic refresh
-            </button>
+            <button id="hostEnable" type="button">Allow</button>
         </div>
 
         <main class="main">
