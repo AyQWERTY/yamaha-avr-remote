@@ -40,7 +40,7 @@ information is intentionally not supported.
 
 1. Install the extension.
 2. Open the popup and enter your receiver's IPv4 address in the footer
-   field. It is saved via `chrome.storage` and reused on the next open.
+   field. It is saved via `browser.storage` and reused on the next open.
 3. Use the controls. The popup reconnects automatically when opened.
 
 ## Development

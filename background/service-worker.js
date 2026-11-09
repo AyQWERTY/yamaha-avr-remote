@@ -8,20 +8,14 @@ const BASE_URL = "http://";
  * Get the stored IP address of the Yamaha receiver.
  * @returns {Promise<string>}
  */
-function getYamahaIp() {
-  return new Promise((resolve, reject) => {
-    chrome.storage.local.get(STORAGE_IP_KEY, (data) => {
-      if (data[STORAGE_IP_KEY]) {
-        resolve(data[STORAGE_IP_KEY]);
-      } else {
-        reject(
-          new Error(
-            "Receiver IP not configured. Enter the IP in the extension popup.",
-          ),
-        );
-      }
-    });
-  });
+async function getYamahaIp() {
+  const data = await browser.storage.local.get(STORAGE_IP_KEY);
+  if (!data[STORAGE_IP_KEY]) {
+    throw new Error(
+      "Receiver IP not configured. Enter the IP in the extension popup.",
+    );
+  }
+  return data[STORAGE_IP_KEY];
 }
 
 /**
@@ -29,20 +23,11 @@ function getYamahaIp() {
  * @param {string} ip
  * @returns {Promise<void>}
  */
-function setYamahaIp(ip) {
-  return new Promise((resolve, reject) => {
-    if (!isValidIp(ip)) {
-      reject(new Error("Invalid IP address format"));
-      return;
-    }
-    chrome.storage.local.set({ [STORAGE_IP_KEY]: ip }, () => {
-      if (chrome.runtime.lastError) {
-        reject(chrome.runtime.lastError);
-      } else {
-        resolve();
-      }
-    });
-  });
+async function setYamahaIp(ip) {
+  if (!isValidIp(ip)) {
+    throw new Error("Invalid IP address format");
+  }
+  await browser.storage.local.set({ [STORAGE_IP_KEY]: ip });
 }
 
 /**
@@ -295,7 +280,7 @@ function getFeatures() {
 }
 
 // Listen for messages from the popup
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   let result;
 
   switch (message.action) {

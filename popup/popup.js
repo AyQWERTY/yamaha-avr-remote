@@ -44,7 +44,7 @@ function resetConnection() {
   controls.beginConnection(); // invalidate any in-flight connect
   controls.resetUI();
   api.invalidateFeatures();
-  chrome.storage.local.remove([
+  browser.storage.local.remove([
     "yamahaIp",
     "yamahaModel",
     FEATURES_CACHE_KEY,
@@ -68,7 +68,7 @@ async function connect(ip) {
     const response = await fetchStatusFromIp(ip);
     if (!controls.isCurrentConnection(gen)) return;
 
-    await chrome.runtime.sendMessage({ action: "setYamahaIp", ip });
+    await browser.runtime.sendMessage({ action: "setYamahaIp", ip });
     if (!controls.isCurrentConnection(gen)) return;
 
     state.connected = true;
@@ -95,13 +95,11 @@ async function connect(ip) {
   if (!(await dataConsentGranted())) showConsentNotice();
 
   // Load saved IP from storage
-  const stored = await new Promise((resolve) => {
-    chrome.storage.local.get("yamahaIp", (data) => resolve(data.yamahaIp));
-  });
+  const { yamahaIp } = await browser.storage.local.get("yamahaIp");
 
-  if (stored) {
-    ipInput.value = stored;
-    connect(stored);
+  if (yamahaIp) {
+    ipInput.value = yamahaIp;
+    connect(yamahaIp);
   } else {
     setStatus("Not connected", "");
   }

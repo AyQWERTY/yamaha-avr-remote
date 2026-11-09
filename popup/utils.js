@@ -1,17 +1,11 @@
 // ---- Messaging ----
 
-export function sendMessage(message) {
-  return new Promise((resolve, reject) => {
-    chrome.runtime.sendMessage(message, (response) => {
-      if (chrome.runtime.lastError) {
-        reject(chrome.runtime.lastError);
-      } else if (response && response.error) {
-        reject(new Error(response.error));
-      } else {
-        resolve(response);
-      }
-    });
-  });
+export async function sendMessage(message) {
+  const response = await browser.runtime.sendMessage(message);
+  if (response && response.error) {
+    throw new Error(response.error);
+  }
+  return response;
 }
 
 export function isValidIp(ip) {
@@ -32,7 +26,6 @@ export const DATA_CONSENT_PERMISSION = "technicalAndInteraction";
  * A missing `data_collection` key means the browser predates the feature.
  */
 export async function dataConsentGranted() {
-  // The legacy `chrome` alias does not implement getAll() in Firefox.
   const perms = await browser.permissions.getAll();
   if (!perms?.data_collection) return true;
   return perms.data_collection.includes(DATA_CONSENT_PERMISSION);

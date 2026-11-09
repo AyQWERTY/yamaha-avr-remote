@@ -160,13 +160,9 @@ function applyStatusToUI(statusData) {
 async function ensureModelName(gen) {
   const receiverNameEl = document.getElementById("receiverName");
 
-  const stored = await new Promise((resolve) => {
-    chrome.storage.local.get("yamahaModel", (data) =>
-      resolve(data.yamahaModel),
-    );
-  });
-  if (stored) {
-    receiverNameEl.textContent = `Yamaha ${stored}`;
+  const { yamahaModel } = await browser.storage.local.get("yamahaModel");
+  if (yamahaModel) {
+    receiverNameEl.textContent = `Yamaha ${yamahaModel}`;
     return;
   }
 
@@ -175,7 +171,7 @@ async function ensureModelName(gen) {
     const model = response?.data?.model_name;
     // The receiver may have changed in the meantime (IP edit) — do not save a stale model
     if (model && isCurrentConnection(gen)) {
-      await chrome.storage.local.set({ yamahaModel: model });
+      await browser.storage.local.set({ yamahaModel: model });
       receiverNameEl.textContent = `Yamaha ${model}`;
     }
   } catch (err) {

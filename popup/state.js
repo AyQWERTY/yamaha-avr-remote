@@ -34,36 +34,20 @@ export function resetState() {
 
 // ---- Storage ----
 
-export function getLastSoundProgram() {
-  return new Promise((resolve) => {
-    chrome.storage.local.get(LAST_SOUND_PROGRAM_KEY, (data) => {
-      resolve(data[LAST_SOUND_PROGRAM_KEY] || null);
-    });
-  });
+export async function getLastSoundProgram() {
+  const data = await browser.storage.local.get(LAST_SOUND_PROGRAM_KEY);
+  return data[LAST_SOUND_PROGRAM_KEY] || null;
 }
 
-export function saveLastSoundProgram(program) {
-  return new Promise((resolve, reject) => {
-    chrome.storage.local.set({ [LAST_SOUND_PROGRAM_KEY]: program }, () => {
-      if (chrome.runtime.lastError) reject(chrome.runtime.lastError);
-      else resolve();
-    });
-  });
+export async function saveLastSoundProgram(program) {
+  await browser.storage.local.set({ [LAST_SOUND_PROGRAM_KEY]: program });
 }
 
-export function getFeaturesCache() {
-  return new Promise((resolve) => {
-    chrome.storage.local.get(FEATURES_CACHE_KEY, (data) =>
-      resolve(data[FEATURES_CACHE_KEY] || null),
-    );
-  });
+export async function getFeaturesCache() {
+  const data = await browser.storage.local.get(FEATURES_CACHE_KEY);
+  return data[FEATURES_CACHE_KEY] || null;
 }
 
-export function saveFeaturesCache(cacheData) {
-  return new Promise((resolve, reject) => {
-    chrome.storage.local.set({ [FEATURES_CACHE_KEY]: cacheData }, () => {
-      if (chrome.runtime.lastError) reject(chrome.runtime.lastError);
-      else resolve();
-    });
-  });
+export async function saveFeaturesCache(cacheData) {
+  await browser.storage.local.set({ [FEATURES_CACHE_KEY]: cacheData });
 }
