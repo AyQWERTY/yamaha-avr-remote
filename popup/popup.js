@@ -68,6 +68,11 @@ async function connect(ip) {
   const consent = await dataConsentGranted();
   if (!controls.isCurrentConnection(gen)) return;
   if (!consent) {
+    // An IP edit removes the saved IP before connect(), so save it here to let
+    // the next popup restore it. setYamahaIp only validates the IP and writes
+    // it to storage.local, so nothing reaches the receiver.
+    await browser.runtime.sendMessage({ action: "setYamahaIp", ip });
+    if (!controls.isCurrentConnection(gen)) return;
     controls.resetUI();
     setStatus("Not connected", "");
     return;
