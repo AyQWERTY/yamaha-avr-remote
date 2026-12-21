@@ -60,6 +60,19 @@ function showNotice(id) {
 
 async function connect(ip) {
   const gen = controls.beginConnection();
+
+  // Reading the receiver's state counts as data collection for Mozilla, so
+  // nothing may reach the receiver before the user consents. Every other
+  // request runs inside a successful connect() or from controls that stay
+  // locked and inert until it succeeds.
+  const consent = await dataConsentGranted();
+  if (!controls.isCurrentConnection(gen)) return;
+  if (!consent) {
+    controls.resetUI();
+    setStatus("Not connected", "");
+    return;
+  }
+
   setStatus("Connecting...", "connecting");
 
   try {

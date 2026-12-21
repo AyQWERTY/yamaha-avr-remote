@@ -17,8 +17,9 @@ export function isValidIp(ip) {
   });
 }
 
-// Firefox built-in data collection consent. Only the background status
-// polling is optional; commands the user triggers are the add-on's purpose.
+// Firefox built-in data collection consent. Mozilla counts reading the
+// receiver's state as technical and interaction data, so without this consent
+// the add-on does not contact the receiver.
 export const DATA_CONSENT_PERMISSION = "technicalAndInteraction";
 
 // Match patterns cannot express a private subnet and the receiver IP is
@@ -42,7 +43,8 @@ export async function hostPermissionGranted() {
 
 /**
  * Set the footer status text, its tooltip, and the page lock.
- * The page stays locked (blurred) until the status is 'connected'.
+ * The page stays locked (blurred, not clickable, not focusable) until the
+ * status is 'connected'.
  * An 'error' status keeps its previous tooltip, which the caller sets.
  */
 export function setStatus(text, className) {
@@ -55,7 +57,10 @@ export function setStatus(text, className) {
     }
     const mainEl = document.querySelector(".main");
     if (mainEl) {
-      mainEl.classList.toggle("locked", className !== "connected");
+      const locked = className !== "connected";
+      mainEl.classList.toggle("locked", locked);
+      // pointer-events: none does not stop keyboard access to the controls.
+      mainEl.inert = locked;
     }
   }
 }

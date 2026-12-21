@@ -1,4 +1,4 @@
-import { sendMessage, setStatus, dataConsentGranted } from "./utils.js";
+import { sendMessage, setStatus } from "./utils.js";
 import {
   state,
   resetState,
@@ -124,12 +124,9 @@ export async function refresh(delay = 0) {
   return true;
 }
 
-async function startAutoRefresh() {
+function startAutoRefresh() {
   stopAutoRefresh();
   failedPolls = 0;
-  // Continuous polling is the data collection the user may have declined.
-  // Status still updates after every action the user performs.
-  if (!(await dataConsentGranted())) return;
   autoRefreshInterval = setInterval(refresh, 5000);
 }
 
