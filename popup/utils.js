@@ -29,7 +29,8 @@ export const RECEIVER_HOST_PATTERN = "http://*/*";
 
 /**
  * Whether the user granted the optional data collection permission.
- * A missing `data_collection` key means the browser predates the feature.
+ * Only Firefox reports a `data_collection` key, so without the key there is no
+ * consent to check.
  */
 export async function dataConsentGranted() {
   const perms = await browser.permissions.getAll();
