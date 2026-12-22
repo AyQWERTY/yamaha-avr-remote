@@ -19,32 +19,6 @@ async function getYamahaIp() {
 }
 
 /**
- * Save the receiver IP address.
- * @param {string} ip
- * @returns {Promise<void>}
- */
-async function setYamahaIp(ip) {
-  if (!isValidIp(ip)) {
-    throw new Error("Invalid IP address format");
-  }
-  await browser.storage.local.set({ [STORAGE_IP_KEY]: ip });
-}
-
-/**
- * Basic IPv4 validation.
- * @param {string} ip
- * @returns {boolean}
- */
-function isValidIp(ip) {
-  const parts = ip.split(".");
-  if (parts.length !== 4) return false;
-  return parts.every((part) => {
-    const num = parseInt(part, 10);
-    return !isNaN(num) && num >= 0 && num <= 255 && part === num.toString();
-  });
-}
-
-/**
  * Build URL with port 80.
  * @param {string} ip
  * @param {string} path
@@ -294,9 +268,6 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   let result;
 
   switch (message.action) {
-    case "setYamahaIp":
-      result = setYamahaIp(message.ip);
-      break;
     case "getMainStatus":
       result = getMainStatus();
       break;

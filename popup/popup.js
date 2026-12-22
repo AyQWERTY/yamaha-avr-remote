@@ -79,9 +79,8 @@ async function connect(ip) {
   if (!controls.isCurrentConnection(gen)) return;
   if (!consent || !access) {
     // An IP edit removes the saved IP before connect(), so save it here to let
-    // the next popup restore it. setYamahaIp only validates the IP and writes
-    // it to storage.local, so nothing reaches the receiver.
-    await browser.runtime.sendMessage({ action: "setYamahaIp", ip });
+    // the next popup restore it.
+    await browser.storage.local.set({ yamahaIp: ip });
     if (!controls.isCurrentConnection(gen)) return;
     controls.resetUI();
     setStatus("Not connected", "");
@@ -101,7 +100,7 @@ async function connect(ip) {
     const response = await fetchStatusFromIp(ip);
     if (!controls.isCurrentConnection(gen)) return;
 
-    await browser.runtime.sendMessage({ action: "setYamahaIp", ip });
+    await browser.storage.local.set({ yamahaIp: ip });
     if (!controls.isCurrentConnection(gen)) return;
 
     state.connected = true;
