@@ -20,4 +20,4 @@ The extension reads the inputs, sound programs and ranges from the receiver, so 
 
 Privacy
 
-The extension connects only to the receiver address that you enter. The address and the receiver's settings are saved in this browser. There is no analytics, and the developer receives no data.
+The extension connects only to the receiver address that you enter. The address, the model name, the supported features and the last sound program are saved in this browser. There is no analytics, and the developer receives no data.

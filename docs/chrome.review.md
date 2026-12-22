@@ -14,7 +14,7 @@ The extension sends commands to the receiver and reads its state over HTTP. The 
 
 The extension never requests the whole pattern. It requests only `http://<receiver IP>/*`, after the user enters the address and clicks Allow. When the user connects to a different receiver, the extension removes the access to the previous one. It has no content scripts and does not read web pages.
 
-The receiver's control interface (Yamaha Extended Control) works over HTTP on port 80 and has no HTTPS.
+The receiver's control interface (Yamaha Extended Control) works over HTTP on port 80 and has no HTTPS. The extension is a client for a server that the user specifies (User Data FAQ, question 15). It sends no data to any developer server.
 
 ## Remote code
 
