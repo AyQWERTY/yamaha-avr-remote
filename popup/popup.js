@@ -6,8 +6,9 @@ import {
   setStatus,
   dataConsentGranted,
   hostPermissionGranted,
+  removeOtherOrigins,
+  receiverOrigin,
   DATA_CONSENT_PERMISSION,
-  RECEIVER_HOST_PATTERN,
 } from "./utils.js";
 
 let autoTestTimer = null;
@@ -58,16 +59,25 @@ function showNotice(id) {
   document.getElementById(id).hidden = false;
 }
 
+function showHostNotice(ip) {
+  // A connect() in flight can outlive an edit of the IP field.
+  if (document.getElementById("ipInput").value.trim() !== ip) return;
+  document.getElementById("hostNoticeIp").textContent = ip;
+  showNotice("hostNotice");
+}
+
 async function connect(ip) {
   const gen = controls.beginConnection();
 
   // Reading the receiver's state counts as data collection for Mozilla, so
-  // nothing may reach the receiver before the user consents. Every other
-  // request runs inside a successful connect() or from controls that stay
-  // locked and inert until it succeeds.
+  // nothing may reach the receiver before the user consents and grants access
+  // to its address. Every other request runs inside a successful connect() or
+  // from controls that stay locked and inert until it succeeds.
   const consent = await dataConsentGranted();
   if (!controls.isCurrentConnection(gen)) return;
-  if (!consent) {
+  const access = await hostPermissionGranted(ip);
+  if (!controls.isCurrentConnection(gen)) return;
+  if (!consent || !access) {
     // An IP edit removes the saved IP before connect(), so save it here to let
     // the next popup restore it. setYamahaIp only validates the IP and writes
     // it to storage.local, so nothing reaches the receiver.
@@ -75,8 +85,15 @@ async function connect(ip) {
     if (!controls.isCurrentConnection(gen)) return;
     controls.resetUI();
     setStatus("Not connected", "");
+    if (!access) showHostNotice(ip);
     return;
   }
+
+  // Not awaited, so that a slow or failed cleanup does not affect the
+  // connection.
+  removeOtherOrigins(ip).catch((err) =>
+    console.warn("[removeOtherOrigins]", err.message),
+  );
 
   setStatus("Connecting...", "connecting");
 
@@ -109,7 +126,6 @@ async function connect(ip) {
   const ipInput = document.getElementById("ipInput");
 
   if (!(await dataConsentGranted())) showNotice("consentNotice");
-  if (!(await hostPermissionGranted())) showNotice("hostNotice");
 
   // Load saved IP from storage
   const { yamahaIp } = await browser.storage.local.get("yamahaIp");
@@ -133,13 +149,16 @@ async function connect(ip) {
   });
 
   document.getElementById("hostEnable").addEventListener("click", () => {
-    browser.permissions.request({ origins: [RECEIVER_HOST_PATTERN] });
+    const ip = document.getElementById("hostNoticeIp").textContent;
+    browser.permissions.request({ origins: [receiverOrigin(ip)] });
     window.close();
   });
 
   // Debounced IP input handler
   ipInput.addEventListener("input", () => {
     const ip = ipInput.value.trim();
+    // The notice names the previous IP. connect() decides again for the new one.
+    document.getElementById("hostNotice").hidden = true;
 
     if (!ip) {
       resetConnection();

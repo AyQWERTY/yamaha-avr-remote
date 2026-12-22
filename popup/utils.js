@@ -23,9 +23,13 @@ export function isValidIp(ip) {
 export const DATA_CONSENT_PERMISSION = "technicalAndInteraction";
 
 // Match patterns cannot express a private subnet and the receiver IP is
-// user-typed, so the manifest grants all http origins and the popup warns
-// when the user has revoked that access in extension settings.
-export const RECEIVER_HOST_PATTERN = "http://*/*";
+// user-typed, so the manifest declares all http origins as optional and the
+// popup requests only the origin of that IP.
+const ALL_HTTP_ORIGINS = "http://*/*";
+
+export function receiverOrigin(ip) {
+  return `http://${ip}/*`;
+}
 
 /**
  * Whether the user granted the optional data collection permission.
@@ -38,8 +42,23 @@ export async function dataConsentGranted() {
   return perms.data_collection.includes(DATA_CONSENT_PERMISSION);
 }
 
-export async function hostPermissionGranted() {
-  return browser.permissions.contains({ origins: [RECEIVER_HOST_PATTERN] });
+export async function hostPermissionGranted(ip) {
+  return browser.permissions.contains({ origins: [receiverOrigin(ip)] });
+}
+
+// Drop the access to earlier receivers. Without a grant for the exact origin of
+// `ip`, a broader pattern gives the access, so nothing is removed.
+export async function removeOtherOrigins(ip) {
+  const current = receiverOrigin(ip);
+  const { origins } = await browser.permissions.getAll();
+  if (!origins.includes(current)) return;
+  await browser.permissions.remove({
+    // Chrome also revokes each granted origin that a removed pattern contains,
+    // so removing the all-http pattern would revoke `current` too.
+    origins: origins.filter(
+      (origin) => origin !== current && origin !== ALL_HTTP_ORIGINS,
+    ),
+  });
 }
 
 /**
