@@ -54,6 +54,7 @@ body {
     justify-content: space-between;
     gap: 10px;
     height: 63px;
+    flex-shrink: 0;
     padding: 7px 16px;
     background: var(--bg-card);
     border-bottom: 1px solid var(--border);
@@ -224,6 +225,24 @@ body {
     filter: blur(4px);
     pointer-events: none;
     user-select: none;
+}
+
+/* Browsers limit an extension popup to 600px, or less on a small screen, and
+   scroll a taller page. The cap is about the height of the popup without a
+   notice, so the locked controls give up the height that a notice needs and the
+   footer stays in view. The clip is on .page so that the blur of .main also
+   softens the cut edge. */
+body:has(> .main.locked) {
+    max-height: 580px;
+}
+
+.main.locked,
+.main.locked .page {
+    min-height: 0;
+}
+
+.main.locked .page {
+    overflow: clip;
 }
 
 .notice {
