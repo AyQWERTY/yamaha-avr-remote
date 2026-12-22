@@ -11,7 +11,7 @@ A lightweight toolbar extension that turns Firefox into a remote control for you
 - Live status — the popup automatically refreshes the receiver's current state
 
 **How it works**
-Enter your receiver's IP address once; it's saved in this browser. Inputs, sound programs, and volume/tone ranges are all read from the receiver itself, so the extension adapts to any supported Yamaha model automatically.
+Enter your receiver's IP address once; it's saved in this browser. If the popup asks for access to that address, click Allow, confirm, and open the popup again. Inputs, sound programs, and volume/tone ranges are all read from the receiver itself, so the extension adapts to any supported Yamaha model automatically.
 
 **Data**
 The only device this extension ever talks to is your own receiver, on your own network. It sends the receiver's IP address and the commands you choose (power, volume, input, tone), and reads back the receiver's current state — power, volume, input, tone levels, and the playing track for net/USB sources. Nothing leaves your network, nothing is stored on a server, and there is no analytics.
