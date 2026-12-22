@@ -17,6 +17,13 @@
     --border: hsl(var(--hue), 8%, 88%);
     --border-focus: hsla(var(--hue), var(--sat), 55%, 0.5);
 
+    /* Slider thumbs */
+    --thumb-bg: white;
+    --volume-thumb-size: 32px;
+    --tone-thumb-size: 14px;
+    --tone-thumb-border: 2px solid var(--tint);
+    --tone-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
     /* Status colors — muted */
     --success: hsl(145, 40%, 42%);
     --warn: hsl(35, 70%, 52%);
@@ -507,11 +514,23 @@ body {
     padding: 0;
 }
 
+/* A browser drops a whole rule if its selector list has a pseudo-element that
+   it does not know. Thus each engine needs its own thumb rule. */
 .volume-slider::-moz-range-thumb {
-    width: 32px;
-    height: 32px;
+    width: var(--volume-thumb-size);
+    height: var(--volume-thumb-size);
     border-radius: 50%;
-    background: white;
+    background: var(--thumb-bg);
+    border: none;
+    cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--volume-thumb-size);
+    height: var(--volume-thumb-size);
+    border-radius: 50%;
+    background: var(--thumb-bg);
     border: none;
     cursor: pointer;
 }
@@ -562,12 +581,25 @@ body {
 }
 
 .tone-slider::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
+    width: var(--tone-thumb-size);
+    height: var(--tone-thumb-size);
     border-radius: 50%;
-    background: white;
-    border: 2px solid var(--tint);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    background: var(--thumb-bg);
+    border: var(--tone-thumb-border);
+    box-shadow: var(--tone-thumb-shadow);
+    cursor: pointer;
+}
+
+.tone-slider::-webkit-slider-thumb {
+    appearance: none;
+    /* Chrome defaults the thumb to border-box and Firefox to content-box. */
+    box-sizing: content-box;
+    width: var(--tone-thumb-size);
+    height: var(--tone-thumb-size);
+    border-radius: 50%;
+    background: var(--thumb-bg);
+    border: var(--tone-thumb-border);
+    box-shadow: var(--tone-thumb-shadow);
     cursor: pointer;
 }
 
