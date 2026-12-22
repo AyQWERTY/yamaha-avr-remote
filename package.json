@@ -1,6 +1,6 @@
 {
   "name": "yamaha-avr-remote",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "scripts": {
     "dev": "web-ext run --ignore-files=tmp --ignore-files=docs --ignore-files=assets --ignore-files=AGENTS.md --ignore-files=package.json --ignore-files=package-lock.json --ignore-files=icons/generate-icons.mjs",
     "lint": "web-ext lint --ignore-files=tmp --ignore-files=docs --ignore-files=assets --ignore-files=AGENTS.md --ignore-files=package.json --ignore-files=package-lock.json --ignore-files=icons/generate-icons.mjs",

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Yamaha AVR Remote",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "minimum_chrome_version": "148",
   "description": "Control your Yamaha AV receiver from the browser",
   "icons": {
