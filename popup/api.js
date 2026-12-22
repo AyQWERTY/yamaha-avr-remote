@@ -68,8 +68,10 @@ export function applyStatusData(data) {
  * Only netusb play info is supported: with power off or a non-netusb input
  * the state is cleared instead of requesting. A failed poll keeps the
  * previous value so a single bad response does not flicker the header.
+ * @param {() => boolean} isCurrent - false after the connection changed. The
+ * reply then belongs to the earlier connection and is dropped.
  */
-export async function fetchPlayInfo() {
+export async function fetchPlayInfo(isCurrent) {
   if (!state.connected || state.power !== "ON") {
     state.nowPlaying = null;
     return;
@@ -80,6 +82,7 @@ export async function fetchPlayInfo() {
   }
   try {
     const response = await sendMessage({ action: "getNetUsbPlayInfo" });
+    if (!isCurrent()) return;
     const data = response?.data;
     if (data?.response_code === 0) {
       // Empty artist+track is the receiver's transient state while a
@@ -92,11 +95,17 @@ export async function fetchPlayInfo() {
   }
 }
 
-export async function fetchStatus() {
+/**
+ * Fetch getStatus into state.
+ * @param {() => boolean} isCurrent - same contract as in fetchPlayInfo.
+ * @returns {Promise<boolean>} true if a reply was applied.
+ */
+export async function fetchStatus(isCurrent) {
   if (!state.connected) return false;
 
   try {
     const response = await sendMessage({ action: "getMainStatus" });
+    if (!isCurrent()) return false;
     const data = response?.data || {};
     if (
       data.power === undefined &&
@@ -173,13 +182,14 @@ export function ensureFeatures() {
         inputPlayInfo,
       };
       if (version === _featuresVersion) {
+        applyRanges(features.rangeStep);
+        applyInputPlayInfo(inputPlayInfo);
         await saveFeaturesCache(features);
       }
-      applyRanges(features.rangeStep);
-      applyInputPlayInfo(inputPlayInfo);
       return features;
     })().finally(() => {
-      _featuresPromise = null;
+      // After invalidateFeatures(), _featuresPromise can hold a newer request.
+      if (version === _featuresVersion) _featuresPromise = null;
     });
   }
   return _featuresPromise;

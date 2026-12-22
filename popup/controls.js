@@ -76,8 +76,10 @@ export async function initFromStatus(data, gen) {
   applyStatusToUI(data);
   await updateStraightToggleState();
   await ensureModelName(gen);
+  if (!isCurrentConnection(gen)) return;
 
-  await api.fetchPlayInfo();
+  await api.fetchPlayInfo(() => isCurrentConnection(gen));
+  if (!isCurrentConnection(gen)) return;
   updateNowPlayingUI(state.nowPlaying);
 
   startAutoRefresh();
@@ -101,13 +103,17 @@ export function resetUI() {
  * Triggered every 5 seconds and after every local action.
  * @param {number} [delay] - Wait before fetching (ms). Post-action calls use
  * SETTLE_DELAY so the receiver has applied the change before we read it.
- * @returns {Promise<boolean>} true if the receiver responded.
+ * @returns {Promise<boolean>} true if the receiver responded. false also if the
+ * connection changed during the refresh.
  */
 export async function refresh(delay = 0) {
   if (!state.connected) return false;
+  const gen = connectionGen;
+  const isCurrent = () => isCurrentConnection(gen);
   if (delay) await new Promise((r) => setTimeout(r, delay));
 
-  const ok = await api.fetchStatus();
+  const ok = await api.fetchStatus(isCurrent);
+  if (!isCurrent()) return false;
   if (!ok) {
     failedPolls += 1;
     if (failedPolls >= 3) {
@@ -119,7 +125,8 @@ export async function refresh(delay = 0) {
   }
   failedPolls = 0;
   applyStatusToUI(api.getLastStatusData());
-  await api.fetchPlayInfo();
+  await api.fetchPlayInfo(isCurrent);
+  if (!isCurrent()) return false;
   updateNowPlayingUI(state.nowPlaying);
   return true;
 }
@@ -233,13 +240,16 @@ async function loadAlbumArt(path, artId) {
     return;
   }
   art.hidden = false;
+  // Another receiver can use the same albumart_id, so the id alone is not enough.
+  const gen = connectionGen;
+  const isSuperseded = () => artId !== _npArtId || !isCurrentConnection(gen);
   try {
     const response = await sendMessage({ action: "getNetUsbAlbumArt", path });
-    if (artId !== _npArtId) return; // superseded by a newer cover
+    if (isSuperseded()) return;
     art.src = response.data;
   } catch (err) {
     console.warn("[albumArt]", err.message);
-    if (artId === _npArtId) art.hidden = true;
+    if (!isSuperseded()) art.hidden = true;
   }
 }
 
@@ -584,17 +594,21 @@ async function syncSoundProgram(statusData) {
   const straightBtn = document.getElementById("straightToggle");
 
   straightBtn.classList.toggle("active", current === "straight");
+  // Callers do not await this function, and clearing the IP deletes the stored
+  // program, so a late storage read must not lead to a write.
+  const gen = connectionGen;
 
   if (current && current !== "straight") {
     if (select.value !== current) select.value = current;
     // Track the last non-straight program so straight can restore it
     const stored = await getLastSoundProgram();
-    if (stored !== current) {
+    if (stored !== current && isCurrentConnection(gen)) {
       await saveLastSoundProgram(current);
     }
   } else if (current === "straight") {
     // Show the program straight will restore to
     const stored = await getLastSoundProgram();
+    if (!isCurrentConnection(gen)) return;
     const hasStored = [...select.options].some((o) => o.value === stored);
     select.value = hasStored ? stored : "";
   }
@@ -643,8 +657,10 @@ function initStraightToggle() {
 function initSoundProgramSelect() {
   const select = document.getElementById("soundProgramSelect");
   select.addEventListener("change", async () => {
+    const gen = connectionGen;
     try {
       await sendMessage({ action: "setSoundProgram", program: select.value });
+      if (!isCurrentConnection(gen)) return;
       await saveLastSoundProgram(select.value);
       unlockStraightToggle();
       await refresh(SETTLE_DELAY);
