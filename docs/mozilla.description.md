@@ -1,5 +1,7 @@
 A lightweight toolbar extension that turns Firefox into a remote control for your Yamaha AV receiver. It communicates directly with the receiver's built-in HTTP API (Yamaha Extended Control) — no accounts, no cloud, no extra software.
 
+This is an unofficial extension. It is not affiliated with or endorsed by Yamaha.
+
 **What you can do**
 
 - Power on / standby

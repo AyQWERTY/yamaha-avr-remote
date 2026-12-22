@@ -1,5 +1,7 @@
 Control your Yamaha AV receiver from the Chrome toolbar. The extension talks directly to the receiver over your own network, with no account, cloud service or extra software.
 
+This is an unofficial extension. It is not affiliated with or endorsed by Yamaha.
+
 What you can do
 
 - Turn the receiver on or put it in standby
