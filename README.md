@@ -1,6 +1,6 @@
 # Yamaha AVR Remote
 
-A Firefox extension that turns the browser into a remote for your Yamaha AV receiver.
+A Firefox and Chrome extension that turns the browser into a remote for your Yamaha AV receiver.
 
 [![Firefox Add-ons][amo-badge]][amo-link]
 
@@ -36,12 +36,25 @@ information is intentionally not supported.
     style="flex: 1 1 auto; min-width: 0; height: auto">
 </div>
 
+## Install
+
+**Firefox:** install it from [Firefox Add-ons][amo-link].
+
+**Chrome 148 or later:**
+
+1. Download this repository and unpack it to a folder that you will keep.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and select the folder.
+
 ## Usage
 
-1. Install the extension.
-2. Open the popup and enter your receiver's IPv4 address in the footer
-   field. It is saved via `browser.storage` and reused on the next open.
+1. Open the popup and enter your receiver's IPv4 address in the footer
+   field. It is saved in the browser and reused on the next open.
+2. If the popup asks for access to the receiver, click **Allow**, confirm,
+   and open the popup again.
 3. Use the controls. The popup reconnects automatically when opened.
+
+See the [privacy policy](docs/privacy.md) for what the extension stores.
 
 ## Development
 
@@ -57,7 +70,7 @@ There is no build step — the XPI is the source itself (plain HTML/CSS/JS).
 
 ## Project layout
 
-- `manifest.json` — MV3 manifest, `storage` permission and `http://*/*` host permission
+- `manifest.json` — MV3 manifest, `storage` permission and optional host access
 - `background/service-worker.js` — all HTTP calls to the receiver API
 - `popup/` — popup UI and state (`api.js` fetches/caches features,
   `controls.js` wires up the controls, `state.js` holds state and storage)
