@@ -220,17 +220,27 @@ function getNetUsbPlayInfo() {
  * Download net/USB album art.
  * Fetched in the worker because the browser rewrites direct <img src>
  * image URLs from http to https, while the receiver only serves http.
+ * Returned as a data URL because Chrome by default serializes extension
+ * messages as JSON, which turns a Blob into an empty object.
  * @param {string} path - relative album art path from getPlayInfo
- * @returns {Promise<Blob>} the art image
+ * @returns {Promise<string>} the art image as a data URL
  */
 function getNetUsbAlbumArt(path) {
-  return getYamahaIp().then((ip) => {
-    const url = buildUrl(ip, path);
-    return fetch(url).then((response) => {
+  return getYamahaIp()
+    .then((ip) => fetch(buildUrl(ip, path)))
+    .then((response) => {
       if (!response.ok) throw new Error("HTTP " + response.status);
       return response.blob();
-    });
-  });
+    })
+    .then(
+      (blob) =>
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(blob);
+        }),
+    );
 }
 
 /**

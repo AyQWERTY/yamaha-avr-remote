@@ -179,13 +179,10 @@ async function ensureModelName(gen) {
 // ── Now Playing ───────────────────────────────
 
 let _npArtId = null;
-let _npArtUrl = null;
 
 function hideNowPlaying() {
   document.getElementById("nowPlaying").hidden = true;
   document.querySelector(".header").classList.remove("has-playback");
-  if (_npArtUrl) URL.revokeObjectURL(_npArtUrl);
-  _npArtUrl = null;
   _npArtId = null;
 }
 
@@ -239,9 +236,7 @@ async function loadAlbumArt(path, artId) {
   try {
     const response = await sendMessage({ action: "getNetUsbAlbumArt", path });
     if (artId !== _npArtId) return; // superseded by a newer cover
-    if (_npArtUrl) URL.revokeObjectURL(_npArtUrl);
-    _npArtUrl = URL.createObjectURL(response.data);
-    art.src = _npArtUrl;
+    art.src = response.data;
   } catch (err) {
     console.warn("[albumArt]", err.message);
     if (artId === _npArtId) art.hidden = true;
