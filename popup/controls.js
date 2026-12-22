@@ -73,8 +73,11 @@ export async function initFromStatus(data, gen) {
 
   setInputOptions(features.inputList);
   setProgramOptions(features.soundProgramList);
-  applyStatusToUI(data);
+  // This must finish before applyStatusToUI() saves the current program. A late
+  // "nothing stored" result would disable the toggle again.
   await updateStraightToggleState();
+  if (!isCurrentConnection(gen)) return;
+  applyStatusToUI(data);
   await ensureModelName(gen);
   if (!isCurrentConnection(gen)) return;
 
@@ -604,6 +607,7 @@ async function syncSoundProgram(statusData) {
     const stored = await getLastSoundProgram();
     if (stored !== current && isCurrentConnection(gen)) {
       await saveLastSoundProgram(current);
+      if (isCurrentConnection(gen)) unlockStraightToggle();
     }
   } else if (current === "straight") {
     // Show the program straight will restore to
