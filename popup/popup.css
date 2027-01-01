@@ -282,6 +282,11 @@ body:has(> .main.locked) {
     flex-direction: column;
     width: 100%;
     gap: 10px;
+    transition: opacity 0.2s;
+}
+
+.page.standby {
+    opacity: 0.45;
 }
 
 /* ── Control Section (Grouped Card) ─────────── */

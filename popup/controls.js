@@ -298,12 +298,12 @@ function updatePowerUI(status) {
     headerBtn.className = "btn-power-header on";
     headerBtn.title = "Power: ON";
     headerBtn.disabled = false;
-    updateBasicControlBlur(false);
+    setControlsStandby(false);
   } else if (status === "STANDBY") {
     headerBtn.className = "btn-power-header off";
     headerBtn.title = "Power: STANDBY";
     headerBtn.disabled = false;
-    updateBasicControlBlur(true);
+    setControlsStandby(true);
     closeRadio();
   } else {
     headerBtn.className = "btn-power-header disconnected";
@@ -326,18 +326,10 @@ function initPowerButton() {
   });
 }
 
-function updateBasicControlBlur(standby) {
-  const section = document.querySelector(".group-basic");
-  if (!section) return;
-  // pointer-events: none does not stop keyboard access to the controls.
-  section.inert = standby;
-  if (standby) {
-    section.style.filter = "blur(3px)";
-    section.style.pointerEvents = "none";
-  } else {
-    section.style.filter = "";
-    section.style.pointerEvents = "";
-  }
+function setControlsStandby(standby) {
+  const page = document.getElementById("page-controls");
+  page.inert = standby;
+  page.classList.toggle("standby", standby);
 }
 
 // ── Volume ─────────────────────────────────────
