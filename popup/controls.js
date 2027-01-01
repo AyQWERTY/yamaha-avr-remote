@@ -384,14 +384,9 @@ function getVolumeRange() {
   return { min, max };
 }
 
-function rawToSlider(raw) {
+function rawToPercent(raw) {
   const { min, max } = getVolumeRange();
-  return Math.round(((raw - min) / (max - min)) * 100);
-}
-
-function sliderToRaw(sliderVal) {
-  const { min, max } = getVolumeRange();
-  return Math.round((sliderVal / 100) * (max - min) + min);
+  return ((raw - min) / (max - min)) * 100;
 }
 
 function rawToDB(raw) {
@@ -418,6 +413,9 @@ function setSliderFill(sliderFillEl, pct) {
   sliderFillEl.style.width = `${(thumbCenterPx / containerWidth) * 100}%`;
 }
 
+// Set while a volume change from the keyboard waits to be sent.
+let volumeKeyTimer = null;
+
 function initVolumeButtons() {
   const volumeSliderEl = document.getElementById("volumeSlider");
   const volumeDisplayEl = document.getElementById("volumeDisplay");
@@ -433,9 +431,7 @@ function initVolumeButtons() {
       db === null ? "—" : db >= 0 ? `+${db.toFixed(1)}` : db.toFixed(1);
     volumeDisplayEl.textContent = `${formatted} dB`;
 
-    // Fill tracks the slider's 0-100 position, not the raw volume value:
-    // the thumb is placed by slider percentage.
-    setSliderFill(sliderFillEl, Math.round(parseFloat(volumeSliderEl.value)));
+    setSliderFill(sliderFillEl, rawToPercent(raw));
   }
 
   // Slider: instant feedback, sends while dragging with a 100ms trailing debounce
@@ -450,7 +446,7 @@ function initVolumeButtons() {
   });
   volumeSliderEl.addEventListener("mousemove", () => {
     if (!dragging) return;
-    const raw = sliderToRaw(parseFloat(volumeSliderEl.value));
+    const raw = parseInt(volumeSliderEl.value, 10);
     updateVolumeDisplay(raw);
     if (raw !== lastSendRaw) {
       lastSendRaw = raw;
@@ -465,26 +461,42 @@ function initVolumeButtons() {
     dragging = false;
     lastSendRaw = -1;
     clearTimeout(sendTimer);
-    const raw = sliderToRaw(parseFloat(volumeSliderEl.value));
+    const raw = parseInt(volumeSliderEl.value, 10);
     updateVolumeDisplay(raw);
     runCommand({ action: "sendVolume", volume: raw });
   });
   volumeSliderEl.addEventListener("touchend", () => {
     if (!dragging) return;
     dragging = false;
-    const raw = sliderToRaw(parseFloat(volumeSliderEl.value));
+    const raw = parseInt(volumeSliderEl.value, 10);
     updateVolumeDisplay(raw);
     runCommand({ action: "sendVolume", volume: raw });
   });
 
+  // End would jump straight to the maximum volume
+  volumeSliderEl.addEventListener("keydown", (event) => {
+    if (event.key === "End") event.preventDefault();
+  });
+
   // Slider input: instant UI feedback + gradient fill
   volumeSliderEl.addEventListener("input", () => {
-    const raw = sliderToRaw(parseFloat(volumeSliderEl.value));
+    const raw = parseInt(volumeSliderEl.value, 10);
     updateVolumeDisplay(raw);
+    if (dragging) return;
+
+    // Keyboard: a held key repeats quickly, so send only the last value
+    clearTimeout(volumeKeyTimer);
+    volumeKeyTimer = setTimeout(() => {
+      volumeKeyTimer = null;
+      runCommand({ action: "sendVolume", volume: raw });
+    }, 100);
   });
 }
 
 function updateVolumeUI(volume, rawVolume) {
+  // A refresh that started before the key press would move the slider back.
+  if (volumeKeyTimer !== null) return;
+
   const volumeSliderEl = document.getElementById("volumeSlider");
   const volumeDisplayEl = document.getElementById("volumeDisplay");
   const sliderFillEl = document.getElementById("sliderFill");
@@ -502,11 +514,14 @@ function updateVolumeUI(volume, rawVolume) {
     return;
   }
 
-  // Map raw to slider position using dynamic max_volume from API
-  const raw = parseInt(state.rawVolume, 10);
-  const sliderVal = rawToSlider(isNaN(raw) ? 0 : raw);
-  volumeSliderEl.value = sliderVal;
-  setSliderFill(sliderFillEl, sliderVal);
+  // The slider works in the receiver's own steps, so one key press is one step
+  const { min, max } = getVolumeRange();
+  const parsed = parseInt(state.rawVolume, 10);
+  const raw = isNaN(parsed) ? min : parsed;
+  volumeSliderEl.min = min;
+  volumeSliderEl.max = max;
+  volumeSliderEl.value = raw;
+  setSliderFill(sliderFillEl, rawToPercent(raw));
 
   const formatted = num >= 0 ? `+${num.toFixed(1)}` : num.toFixed(1);
   volumeDisplayEl.textContent = `${formatted} dB`;
