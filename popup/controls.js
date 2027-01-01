@@ -6,6 +6,8 @@ import {
   saveLastSoundProgram,
 } from "./state.js";
 import * as api from "./api.js";
+import { initRadio, closeRadio, setRadioAvailable } from "./radio.js";
+import { isListBusy } from "./radio-list.js";
 
 // ---- Controls Logic ----
 
@@ -56,6 +58,7 @@ export function showControls() {
   initBassControl();
   initTrebleControl();
   initSubwooferControl();
+  initRadio(() => refresh(PLAYBACK_SETTLE_DELAY));
 }
 
 /**
@@ -93,6 +96,8 @@ export function resetUI() {
   resetState();
   stopAutoRefresh();
   hideNowPlaying();
+  closeRadio();
+  setRadioAvailable(false);
   const headerBtn = document.getElementById("powerToggleHeader");
   headerBtn.className = "btn-power-header disconnected";
   headerBtn.title = "Disconnected — no receiver connection";
@@ -118,6 +123,8 @@ export async function refresh(delay = 0) {
   const ok = await api.fetchStatus(isCurrent);
   if (!isCurrent()) return false;
   if (!ok) {
+    // The receiver accepts no other command while it reads a list.
+    if (isListBusy()) return false;
     failedPolls += 1;
     if (failedPolls >= 3) {
       state.connected = false;
@@ -297,6 +304,7 @@ function updatePowerUI(status) {
     headerBtn.title = "Power: STANDBY";
     headerBtn.disabled = false;
     updateBasicControlBlur(true);
+    closeRadio();
   } else {
     headerBtn.className = "btn-power-header disconnected";
     headerBtn.title = "Disconnected — no receiver connection";
@@ -529,6 +537,7 @@ function initInputSelect() {
 function setInputOptions(inputs) {
   const inputSelect = document.getElementById("inputSelect");
   inputSelect.innerHTML = "";
+  setRadioAvailable(Boolean(inputs?.includes("net_radio")));
 
   if (!inputs || inputs.length === 0) {
     const option = document.createElement("option");

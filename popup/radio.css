@@ -1,0 +1,454 @@
+/* Net Radio: the button on the controls page and the screen. */
+
+.input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.radio-button,
+.radio-back,
+.radio-action {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--tint-muted);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.radio-button:hover,
+.radio-back:hover,
+.radio-action:hover {
+    border-color: var(--border-focus);
+}
+
+.radio-button {
+    flex: 0 0 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--tint);
+}
+
+.radio-button[hidden] {
+    display: none;
+}
+
+.radio-button svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The controls page stays in the layout, so that the screen covers exactly its
+   area and the popup keeps its height. */
+.main.radio-open {
+    position: relative;
+}
+
+.main.radio-open > #page-controls {
+    visibility: hidden;
+}
+
+.radio-screen {
+    position: absolute;
+    inset: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.radio-screen[hidden] {
+    display: none;
+}
+
+.radio-search {
+    display: flex;
+    gap: 8px;
+}
+
+.radio-back {
+    flex-shrink: 0;
+    padding: 0 10px;
+}
+
+.radio-field {
+    --clear-width: 32px;
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.radio-search input {
+    height: 100%;
+    cursor: text;
+    background-image: none;
+    padding-left: 32px;
+    padding-right: var(--clear-width);
+}
+
+/* The magnifier and the spinner share one box, so that nothing moves. */
+.radio-field-icon {
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    width: 14px;
+    height: 14px;
+    transform: translateY(-50%);
+    color: var(--text-sec);
+    pointer-events: none;
+}
+
+.radio-field-icon svg,
+.radio-field-spinner {
+    position: absolute;
+    inset: 0;
+}
+
+.radio-field-spinner {
+    visibility: hidden;
+}
+
+.searching .radio-field-icon svg {
+    visibility: hidden;
+}
+
+.searching .radio-field-spinner {
+    visibility: visible;
+}
+
+.radio-field-icon svg,
+.radio-clear svg {
+    width: 14px;
+    height: 14px;
+}
+
+.radio-field-icon svg,
+.radio-clear svg,
+.radio-message svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.radio-clear {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--clear-width);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-sec);
+    cursor: pointer;
+}
+
+.radio-clear:hover {
+    background: var(--tint-muted);
+    color: var(--tint);
+}
+
+.radio-clear[hidden] {
+    display: none;
+}
+
+.radio-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.radio-heading h2 {
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sec);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.radio-count,
+.radio-action-error {
+    font-size: 11px;
+    color: var(--text-sec);
+}
+
+.radio-count {
+    flex-shrink: 0;
+}
+
+.radio-action-error {
+    flex-shrink: 0;
+    max-width: 70%;
+    color: var(--err);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.radio-scroller {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+.radio-scroller > * {
+    flex-shrink: 0;
+}
+
+.radio-rows {
+    list-style: none;
+}
+
+/* Takes the room that the rows leave, so that it is centred in it. */
+.radio-scroller > .radio-message {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    font-size: 13px;
+    color: var(--text-sec);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.radio-scroller > .radio-message[hidden] {
+    display: none;
+}
+
+.radio-message p {
+    max-width: 100%;
+}
+
+.radio-message svg {
+    width: 28px;
+    height: 28px;
+    color: var(--text-faint);
+}
+
+.radio-hint {
+    font-size: 12px;
+}
+
+.radio-message.error {
+    color: var(--err);
+}
+
+.radio-message.error svg {
+    display: none;
+}
+
+.radio-page-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: var(--err);
+    overflow-wrap: anywhere;
+}
+
+.radio-page-error[hidden] {
+    display: none;
+}
+
+.radio-sentinel {
+    height: 1px;
+}
+
+.radio-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.radio-row:hover:not(:disabled),
+.radio-row:focus-visible {
+    background: var(--tint-muted);
+}
+
+.radio-row:disabled {
+    color: var(--text-faint);
+    cursor: default;
+}
+
+.radio-name {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The leading icon tells the row type, and the trailing one the click action. */
+.radio-row.up::before,
+.radio-row.folder::before,
+.radio-row.station::before,
+.radio-row.folder::after,
+.radio-row.station::after {
+    content: "";
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    background: var(--tint);
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.radio-row.up::before,
+.radio-row.folder::before {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h6l2 2h10v12H3z'/%3E%3C/svg%3E");
+}
+
+.radio-row.station::before {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 3v11.3A4 4 0 1 0 12 18V7h6V3z'/%3E%3C/svg%3E");
+}
+
+.radio-row.folder::after {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7-2-2 5-5-5-5z'/%3E%3C/svg%3E");
+}
+
+.radio-row.station::after {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E");
+}
+
+.radio-skeletons {
+    display: none;
+    pointer-events: none;
+    animation: radio-pulse 1.4s ease-in-out infinite;
+}
+
+.radio-scroller[data-skeletons="list"] .radio-skeletons,
+.radio-scroller[data-skeletons="more"] .radio-skeletons {
+    display: block;
+}
+
+.radio-scroller[data-skeletons="more"] .radio-skeleton:nth-child(n + 4) {
+    display: none;
+}
+
+.radio-scroller[data-skeletons="list"]
+    > :is(.radio-rows, .radio-message, .radio-page-error) {
+    display: none;
+}
+
+.radio-skeleton::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: var(--tint-muted);
+}
+
+.radio-skeleton .radio-name::before {
+    content: "";
+    display: inline-block;
+    width: 60%;
+    height: 9px;
+    border-radius: 4px;
+    background: var(--border);
+}
+
+.radio-skeleton:nth-child(even) .radio-name::before {
+    width: 42%;
+}
+
+/* Only for screen readers. */
+.radio-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* The spinner takes the place of the play icon in the same box. */
+.radio-row.station.starting::after {
+    box-sizing: border-box;
+    mask: none;
+    background: none;
+}
+
+.radio-row.station.starting::after,
+.radio-field-spinner {
+    border: 2px solid var(--tint-muted);
+    border-top-color: var(--tint);
+    border-radius: 50%;
+    animation: radio-spin 0.8s linear infinite;
+}
+
+@keyframes radio-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes radio-pulse {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .radio-row.station.starting::after,
+    .radio-field-spinner {
+        animation: radio-pulse 1.6s ease-in-out infinite;
+    }
+
+    .radio-skeletons {
+        animation: none;
+    }
+}
+
+.radio-action {
+    flex-shrink: 0;
+    padding: 5px 10px;
+}
+
+.radio-action[hidden] {
+    display: none;
+}
+
+.radio-button:focus-visible,
+.radio-back:focus-visible,
+.radio-action:focus-visible,
+.radio-clear:focus-visible,
+.radio-row:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: -2px;
+}

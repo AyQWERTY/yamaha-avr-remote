@@ -5,6 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Yamaha AVR Remote</title>
         <link rel="stylesheet" href="popup.css" />
+        <link rel="stylesheet" href="radio.css" />
     </head>
     <body>
         <header class="header">
@@ -127,6 +128,20 @@
                     <!-- Input Selector -->
                     <div class="input-row">
                         <select id="inputSelect" class="input-select"></select>
+                        <button
+                            id="radioButton"
+                            class="radio-button"
+                            type="button"
+                            title="Net Radio"
+                            aria-label="Net Radio"
+                            hidden
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M4 9h16v11H4zM6 9l11-5M14 14.5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7 13h4M7 16h4"
+                                />
+                            </svg>
+                        </button>
                     </div>
                 </section>
 
@@ -229,6 +244,124 @@
                         </div>
                     </div>
                 </section>
+            </section>
+
+            <section
+                id="page-radio"
+                class="radio-screen"
+                aria-label="Net Radio"
+                hidden
+            >
+                <form id="radioSearchForm" class="radio-search" role="search">
+                    <button
+                        id="radioBack"
+                        class="radio-back"
+                        type="button"
+                        title="Back to controls"
+                        aria-label="Back to controls"
+                    >
+                        <span aria-hidden="true">‹</span>
+                        <span>Controls</span>
+                    </button>
+                    <div class="radio-field">
+                        <span class="radio-field-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M15.5 15.5L20 20"
+                                />
+                            </svg>
+                            <span class="radio-field-spinner"></span>
+                        </span>
+                        <input
+                            id="radioQuery"
+                            class="input-select"
+                            type="text"
+                            enterkeyhint="search"
+                            placeholder="Search stations"
+                            aria-label="Search stations"
+                            autocomplete="off"
+                            spellcheck="false"
+                        />
+                        <button
+                            id="radioClear"
+                            class="radio-clear"
+                            type="button"
+                            title="Clear search"
+                            aria-label="Clear search"
+                            hidden
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M7 7l10 10M17 7L7 17" />
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+                <div class="radio-heading">
+                    <h2 id="radioTitle">Net Radio</h2>
+                    <span id="radioCount" class="radio-count"></span>
+                    <span
+                        id="radioActionError"
+                        class="radio-action-error"
+                        hidden
+                    ></span>
+                </div>
+                <div id="radioScroller" class="radio-scroller">
+                    <ul id="radioRows" class="radio-rows"></ul>
+                    <div id="radioMessage" class="radio-message">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M4 10.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M15.5 15.5L20 20"
+                            />
+                        </svg>
+                        <p id="radioMessageText"></p>
+                        <p id="radioMessageHint" class="radio-hint"></p>
+                        <button
+                            id="radioRetry"
+                            class="radio-action"
+                            type="button"
+                            hidden
+                        >
+                            Try again
+                        </button>
+                    </div>
+                    <!-- The same row classes give the height of a real row. -->
+                    <div class="radio-skeletons" aria-hidden="true">
+                        <div class="radio-row radio-skeleton">
+                            <span class="radio-name">&nbsp;</span>
+                        </div>
+                        <div class="radio-row radio-skeleton">
+                            <span class="radio-name">&nbsp;</span>
+                        </div>
+                        <div class="radio-row radio-skeleton">
+                            <span class="radio-name">&nbsp;</span>
+                        </div>
+                        <div class="radio-row radio-skeleton">
+                            <span class="radio-name">&nbsp;</span>
+                        </div>
+                        <div class="radio-row radio-skeleton">
+                            <span class="radio-name">&nbsp;</span>
+                        </div>
+                        <div class="radio-row radio-skeleton">
+                            <span class="radio-name">&nbsp;</span>
+                        </div>
+                    </div>
+                    <div id="radioPageError" class="radio-page-error" hidden>
+                        <span id="radioPageErrorText"></span>
+                        <button
+                            id="radioLoadMore"
+                            class="radio-action"
+                            type="button"
+                        >
+                            Load more
+                        </button>
+                    </div>
+                    <div id="radioSentinel" class="radio-sentinel"></div>
+                </div>
+                <span
+                    id="radioStatus"
+                    class="radio-status"
+                    role="status"
+                ></span>
             </section>
         </main>
 

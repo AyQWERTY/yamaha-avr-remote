@@ -3,6 +3,9 @@
 
 const STORAGE_IP_KEY = "yamahaIp";
 const BASE_URL = "http://";
+// Chrome terminates a worker when a fetch response takes more than 30 s, so a
+// longer timeout would never fire there.
+const LIST_TIMEOUT_MS = 29000;
 
 /**
  * Get the stored IP address of the Yamaha receiver.
@@ -31,11 +34,12 @@ function buildUrl(ip, path) {
 /**
  * Generic API request to the Yamaha receiver (JSON format).
  * @param {string} path - The API path (e.g., '/YamahaExtendedControl/v1/main/getStatus')
+ * @param {RequestInit} [options] - fetch options, a GET request by default.
  * @returns {Promise<Object>} Parsed JSON response.
  */
-function fetchYamahaApi(path) {
+function fetchYamahaApi(path, options = { method: "GET" }) {
   return getYamahaIp()
-    .then((ip) => fetch(buildUrl(ip, path), { method: "GET" }))
+    .then((ip) => fetch(buildUrl(ip, path), options))
     .then((response) => {
       if (!response.ok) throw new Error("HTTP " + response.status);
       return response.json();
@@ -263,6 +267,61 @@ function getFeatures() {
   return fetchYamahaApi("/YamahaExtendedControl/v1/system/getFeatures");
 }
 
+// Net/USB list requests depend on the menu position of the receiver, so they
+// never overlap. The popup cannot ensure this alone, because a request of a
+// closed popup still runs here when the next popup sends one.
+let lastListRequest = Promise.resolve();
+
+function fetchListApi(path, options) {
+  const result = lastListRequest.then(() =>
+    fetchYamahaApi(`/YamahaExtendedControl/v1/netusb/${path}`, {
+      ...options,
+      signal: AbortSignal.timeout(LIST_TIMEOUT_MS),
+    }).catch((err) => {
+      if (err.name === "TimeoutError") throw new Error("Request timed out.");
+      throw err;
+    }),
+  );
+  lastListRequest = result.catch(() => {});
+  return result;
+}
+
+/**
+ * Get a page of the Net Radio menu that the receiver shows.
+ * @param {number} index - First row of the page, a multiple of 8.
+ * @param {number} size - Number of rows.
+ */
+function getListInfo(index, size) {
+  return fetchListApi(
+    `getListInfo?list_id=main&input=net_radio&index=${index}&size=${size}&lang=en`,
+  );
+}
+
+/**
+ * Move in the menu or start playback.
+ * @param {string} type - 'select' / 'play' / 'return'
+ * @param {number} [index] - Row, for 'select' and 'play'.
+ */
+function setListControl(type, index) {
+  const params = new URLSearchParams({ list_id: "main", type });
+  if (type !== "return") params.set("index", index);
+  if (type === "play") params.set("zone", "main");
+  return fetchListApi(`setListControl?${params}`);
+}
+
+/**
+ * Enter the search item of the menu with a search text.
+ * @param {string} text - Search text.
+ * @param {number} index - Row of the search item.
+ */
+function setSearchString(text, index) {
+  return fetchListApi("setSearchString", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ list_id: "main", string: text, index }),
+  });
+}
+
 // Listen for messages from the popup
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   let result;
@@ -315,6 +374,18 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
       break;
     case "setNetUsbPlayback":
       result = setNetUsbPlayback(message.playback);
+      break;
+    case "waitForListRequests":
+      result = lastListRequest;
+      break;
+    case "getListInfo":
+      result = getListInfo(message.index, message.size);
+      break;
+    case "setListControl":
+      result = setListControl(message.type, message.index);
+      break;
+    case "setSearchString":
+      result = setSearchString(message.text, message.index);
       break;
     default:
       sendResponse({ error: `Unknown action: ${message.action}` });

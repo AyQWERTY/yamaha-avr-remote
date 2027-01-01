@@ -3,6 +3,7 @@ import * as api from "./api.js";
 import * as controls from "./controls.js";
 import {
   isValidIp,
+  sendMessage,
   setStatus,
   dataConsentGranted,
   hostPermissionGranted,
@@ -97,6 +98,11 @@ async function connect(ip) {
   setStatus("Connecting...", "connecting");
 
   try {
+    // The receiver accepts no other command while it reads a list, and a
+    // request of a closed popup can still run in the worker.
+    await sendMessage({ action: "waitForListRequests" });
+    if (!controls.isCurrentConnection(gen)) return;
+
     const response = await fetchStatusFromIp(ip);
     if (!controls.isCurrentConnection(gen)) return;
 
