@@ -8,11 +8,12 @@
     --sat: 45%;
     --tint: hsl(var(--hue), var(--sat), 65%);
     --tint-muted: hsla(var(--hue), var(--sat), 65%, 0.15);
+    --tint-hover: hsla(var(--hue), var(--sat), 65%, 0.28);
 
     /* Neutrals — light warm grey */
     --bg: #f6f6f8;
     --bg-card: hsla(var(--hue), 10%, 97%, 0.85);
-    --bg-card-hover: hsla(var(--hue), 10%, 98%, 0.95);
+
     --text: #3a3a40;
     --text-sec: #6e6e76;
     --text-faint: #a2a2aa;
@@ -26,6 +27,7 @@
     --tone-thumb-size: 14px;
     --tone-thumb-border: 2px solid var(--tint);
     --tone-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --thumb-ring: 0 0 0 4px var(--tint-hover);
 
     /* Status colors — muted */
     --success: hsl(145, 40%, 42%);
@@ -38,7 +40,7 @@
     :root {
         --bg: hsl(var(--hue), 8%, 11%);
         --bg-card: hsla(var(--hue), 8%, 15%, 0.85);
-        --bg-card-hover: hsla(var(--hue), 8%, 17%, 0.95);
+
         --text: hsl(var(--hue), 8%, 88%);
         --text-sec: hsl(var(--hue), 6%, 65%);
         --text-faint: hsl(var(--hue), 5%, 48%);
@@ -239,7 +241,7 @@ body {
 }
 
 .np-btn:hover {
-    background: hsla(var(--hue), var(--sat), 65%, 0.28);
+    background: var(--tint-hover);
 }
 
 .np-btn:active {
@@ -316,7 +318,7 @@ body:has(> .main.locked) {
 }
 
 .notice button:hover {
-    background: hsla(var(--hue), var(--sat), 65%, 0.25);
+    background: var(--tint-hover);
 }
 
 .page {
@@ -338,13 +340,6 @@ body:has(> .main.locked) {
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 14px 16px;
-    transition:
-        background 0.2s,
-        border-color 0.2s;
-}
-
-.control-section:hover {
-    background: var(--bg-card-hover);
 }
 
 /* Tinted accent bar at top */
@@ -454,8 +449,16 @@ body:has(> .main.locked) {
     transition: background 0.2s;
 }
 
+.toggle-btn:hover {
+    background: color-mix(in srgb, var(--border) 85%, var(--text));
+}
+
 .toggle-btn.active {
     background: var(--tint);
+}
+
+.toggle-btn.active:hover {
+    background: color-mix(in srgb, var(--tint) 85%, var(--text));
 }
 
 .toggle-btn::after {
@@ -475,7 +478,8 @@ body:has(> .main.locked) {
     transform: translateX(20px);
 }
 
-.toggle-btn:disabled {
+.toggle-btn:disabled,
+.toggle-btn:disabled:hover {
     background: var(--border);
     cursor: not-allowed;
 }
@@ -610,6 +614,11 @@ body:has(> .main.locked) {
     background: var(--thumb-bg);
     border: none;
     cursor: pointer;
+    transition: box-shadow 0.2s;
+}
+
+.volume-slider:hover::-moz-range-thumb {
+    box-shadow: var(--thumb-ring);
 }
 
 .volume-slider::-webkit-slider-thumb {
@@ -620,6 +629,11 @@ body:has(> .main.locked) {
     background: var(--thumb-bg);
     border: none;
     cursor: pointer;
+    transition: box-shadow 0.2s;
+}
+
+.volume-slider:hover::-webkit-slider-thumb {
+    box-shadow: var(--thumb-ring);
 }
 
 /* ── Select / Input ─────────────────────────── */
@@ -675,6 +689,11 @@ body:has(> .main.locked) {
     border: var(--tone-thumb-border);
     box-shadow: var(--tone-thumb-shadow);
     cursor: pointer;
+    transition: box-shadow 0.2s;
+}
+
+.tone-slider:hover::-moz-range-thumb {
+    box-shadow: var(--thumb-ring);
 }
 
 .tone-slider::-webkit-slider-thumb {
@@ -688,6 +707,11 @@ body:has(> .main.locked) {
     border: var(--tone-thumb-border);
     box-shadow: var(--tone-thumb-shadow);
     cursor: pointer;
+    transition: box-shadow 0.2s;
+}
+
+.tone-slider:hover::-webkit-slider-thumb {
+    box-shadow: var(--thumb-ring);
 }
 
 .tone-value {
@@ -741,6 +765,10 @@ body:has(> .main.locked) {
     min-width: 120px;
     max-width: 160px;
     flex: 0 1 auto;
+}
+
+.footer-ip-input:hover {
+    border-bottom-color: var(--text-faint);
 }
 
 .footer-ip-input:focus {

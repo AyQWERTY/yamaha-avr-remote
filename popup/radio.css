@@ -15,11 +15,15 @@
     font-family: inherit;
     font-size: 13px;
     cursor: pointer;
+    transition:
+        background 0.2s,
+        border-color 0.2s;
 }
 
 .radio-button:hover,
 .radio-back:hover,
 .radio-action:hover {
+    background: var(--tint-hover);
     border-color: var(--border-focus);
 }
 
@@ -349,6 +353,10 @@
 .radio-row.playing {
     background: var(--tint-muted);
     font-weight: 600;
+}
+
+.radio-row.playing:hover {
+    background: var(--tint-hover);
 }
 
 /* Three equalizer bars, cut out of the box as one shape. Background layers would
