@@ -384,8 +384,7 @@ body:has(> .main.locked) {
 .tone-row {
     margin-top: 14px;
     display: flex;
-    gap: 6px;
-    overflow-x: auto;
+    gap: 16px;
     padding-bottom: 4px;
 }
 
@@ -397,6 +396,13 @@ body:has(> .main.locked) {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
+}
+
+/* The label and the value do not fit side by side on the narrowest phones. */
+@media (pointer: coarse) and (max-width: 375px) {
+    .tone-head {
+        flex-direction: column;
+    }
 }
 
 /* ── Toggle Buttons (Extra Bass / Enhancer) ── */
@@ -663,7 +669,7 @@ body:has(> .main.locked) {
 .tone-value {
     min-width: 32px;
     text-align: center;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--text);
     font-variant-numeric: tabular-nums;
@@ -674,7 +680,7 @@ body:has(> .main.locked) {
     transition: color 0.15s;
     display: inline-block;
     min-width: 48px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: var(--text-sec);
     text-transform: uppercase;
