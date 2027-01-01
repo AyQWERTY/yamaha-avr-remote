@@ -503,11 +503,7 @@ function updateVolumeUI(volume, rawVolume) {
 // ── Mute ───────────────────────────────────────
 
 function updateMuteUI() {
-  const muteBtn = document.getElementById("muteToggle");
-  const muteIcon = muteBtn?.querySelector(".mute-icon");
-  if (!muteIcon) return;
-  muteIcon.textContent = state.mute ? "🔇" : "🔊";
-  muteBtn.classList.toggle("muted", state.mute);
+  document.getElementById("muteToggle").classList.toggle("muted", state.mute);
 }
 
 function initMuteToggle() {
