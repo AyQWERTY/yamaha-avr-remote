@@ -321,6 +321,8 @@ function initPowerButton() {
 function updateBasicControlBlur(standby) {
   const section = document.querySelector(".group-basic");
   if (!section) return;
+  // pointer-events: none does not stop keyboard access to the controls.
+  section.inert = standby;
   if (standby) {
     section.style.filter = "blur(3px)";
     section.style.pointerEvents = "none";
