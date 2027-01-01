@@ -507,7 +507,7 @@ function updateVolumeUI(volume, rawVolume) {
 
   // Display dB (actual_volume.value)
   const num = parseFloat(volume);
-  if (isNaN(num) || volume === "0" || volume === "—") {
+  if (isNaN(num)) {
     volumeSliderEl.value = 0;
     setSliderFill(sliderFillEl, 0);
     volumeDisplayEl.textContent = "— dB";
