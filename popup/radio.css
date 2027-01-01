@@ -346,6 +346,32 @@
     --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z'/%3E%3C/svg%3E");
 }
 
+.radio-row.playing {
+    background: var(--tint-muted);
+    font-weight: 600;
+}
+
+/* Three equalizer bars, cut out of the box as one shape. Background layers would
+   round to whole pixels and make the bottom edge jump. */
+.radio-row.playing::after {
+    mask: none;
+    clip-path: polygon(
+        2px 100%,
+        2px 50%,
+        5px 50%,
+        5px 100%,
+        7px 100%,
+        7px 10%,
+        10px 10%,
+        10px 100%,
+        12px 100%,
+        12px 35%,
+        15px 35%,
+        15px 100%
+    );
+    animation: radio-equalizer 1.2s ease-in-out infinite;
+}
+
 .radio-skeletons {
     display: none;
     pointer-events: none;
@@ -401,6 +427,7 @@
 .radio-row.station.starting::after {
     box-sizing: border-box;
     mask: none;
+    clip-path: none;
     background: none;
 }
 
@@ -418,6 +445,59 @@
     }
 }
 
+@keyframes radio-equalizer {
+    25% {
+        clip-path: polygon(
+            2px 100%,
+            2px 15%,
+            5px 15%,
+            5px 100%,
+            7px 100%,
+            7px 60%,
+            10px 60%,
+            10px 100%,
+            12px 100%,
+            12px 5%,
+            15px 5%,
+            15px 100%
+        );
+    }
+
+    50% {
+        clip-path: polygon(
+            2px 100%,
+            2px 65%,
+            5px 65%,
+            5px 100%,
+            7px 100%,
+            7px 25%,
+            10px 25%,
+            10px 100%,
+            12px 100%,
+            12px 55%,
+            15px 55%,
+            15px 100%
+        );
+    }
+
+    75% {
+        clip-path: polygon(
+            2px 100%,
+            2px 30%,
+            5px 30%,
+            5px 100%,
+            7px 100%,
+            7px 70%,
+            10px 70%,
+            10px 100%,
+            12px 100%,
+            12px 20%,
+            15px 20%,
+            15px 100%
+        );
+    }
+}
+
 @keyframes radio-pulse {
     50% {
         opacity: 0.45;
@@ -430,6 +510,7 @@
         animation: radio-pulse 1.6s ease-in-out infinite;
     }
 
+    .radio-row.playing::after,
     .radio-skeletons {
         animation: none;
     }

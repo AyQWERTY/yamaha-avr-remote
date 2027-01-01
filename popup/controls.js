@@ -12,7 +12,12 @@ import {
   saveLastSoundProgram,
 } from "./state.js";
 import * as api from "./api.js";
-import { initRadio, closeRadio, setRadioAvailable } from "./radio.js";
+import {
+  initRadio,
+  closeRadio,
+  setPlayingStation,
+  setRadioAvailable,
+} from "./radio.js";
 import { isListBusy } from "./radio-list.js";
 
 // ---- Controls Logic ----
@@ -234,6 +239,7 @@ function hideNowPlaying() {
   document.getElementById("nowPlaying").hidden = true;
   document.querySelector(".header").classList.remove("has-playback");
   _npArtId = null;
+  setPlayingStation("");
 }
 
 /**
@@ -274,6 +280,12 @@ function updateNowPlayingUI(np) {
     np.playback === "fast_reverse";
   document.getElementById("npIconPause").style.display = playing ? "" : "none";
   document.getElementById("npIconPlay").style.display = playing ? "none" : "";
+
+  // Net Radio reports the station name as the artist. `np` can be older than the
+  // current input, because fetchPlayInfo() skips replies without names.
+  const isRadio =
+    state.input === "net_radio" && np.input === "net_radio" && playing;
+  setPlayingStation(isRadio ? np.artist || "" : "");
 }
 
 async function loadAlbumArt(path, artId) {

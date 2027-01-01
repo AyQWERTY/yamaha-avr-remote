@@ -51,6 +51,7 @@ let observer = null;
 let onPlayed = null;
 let query = ""; // trimmed search text that the screen reacted to
 let searchTimer = null; // not null while a search waits to be sent
+let playingName = ""; // station name that the receiver reports, or empty
 
 /** Tells screen readers about a change. The live region is not visible. */
 function announce(text) {
@@ -117,6 +118,30 @@ function createUpRow(parent) {
   return createItem(button);
 }
 
+/**
+ * Tells whether the receiver plays the station. The list API does not report it
+ * for Net Radio, so the names are compared. The receiver adds the place and the
+ * language to the name: "Name (City/Language)".
+ */
+function isPlaying(row) {
+  if (!row.text || !playingName.startsWith(row.text)) return false;
+  const suffix = playingName.slice(row.text.length);
+  // Two groups mean that the first one belongs to the name of another station.
+  return !suffix || (/^ \(.+\)$/.test(suffix) && !suffix.includes(") ("));
+}
+
+/** Marks the station with the name that the receiver reports. */
+export function setPlayingStation(name) {
+  if (name === playingName) return;
+  playingName = name;
+  for (const button of rowsElement.querySelectorAll(".station")) {
+    button.classList.toggle(
+      "playing",
+      isPlaying(list.rows[button.dataset.index]),
+    );
+  }
+}
+
 function createRow(row, index) {
   let button;
   if (isFolder(row)) {
@@ -124,6 +149,7 @@ function createRow(row, index) {
     button.addEventListener("click", () => open(index));
   } else if (isStation(row)) {
     button = createButton(row.text, "station", `Play ${row.text}`);
+    button.classList.toggle("playing", isPlaying(row));
     button.addEventListener("click", () => play(index));
   } else {
     button = createButton(row.text, "", `${row.text} is not available`);
