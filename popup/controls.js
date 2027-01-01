@@ -598,6 +598,14 @@ function setProgramOptions(programs) {
   const select = document.getElementById("soundProgramSelect");
   select.innerHTML = "";
 
+  // Shown while straight is on and no earlier program is known
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select program";
+  placeholder.disabled = true;
+  placeholder.hidden = true;
+  select.appendChild(placeholder);
+
   // "straight" is excluded — it has its own toggle
   (programs || [])
     .filter((p) => p !== "straight")
@@ -614,6 +622,7 @@ function setProgramOptions(programs) {
       option.textContent = label;
       select.appendChild(option);
     });
+  select.value = "";
 }
 
 /** Keep the program select and straight toggle in sync with the receiver. */
