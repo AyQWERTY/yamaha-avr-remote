@@ -1,6 +1,8 @@
-/* Yamaha Extension Popup — Subtle Tinted UI (Light) */
+/* Yamaha Extension Popup — Subtle Tinted UI */
 
 :root {
+    color-scheme: light dark;
+
     /* Base — Yamaha purple, desaturated */
     --hue: 265;
     --sat: 45%;
@@ -17,7 +19,8 @@
     --border: hsl(var(--hue), 8%, 88%);
     --border-focus: hsla(var(--hue), var(--sat), 55%, 0.5);
 
-    /* Slider thumbs */
+    /* Sliders and toggles */
+    --track: hsla(0, 0%, 0%, 0.04);
     --thumb-bg: white;
     --volume-thumb-size: 32px;
     --tone-thumb-size: 14px;
@@ -28,6 +31,27 @@
     --success: hsl(145, 40%, 42%);
     --warn: hsl(35, 70%, 52%);
     --err: hsl(0, 50%, 55%);
+    --err-hover: hsl(0, 50%, 42%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: hsl(var(--hue), 8%, 11%);
+        --bg-card: hsla(var(--hue), 8%, 15%, 0.85);
+        --bg-card-hover: hsla(var(--hue), 8%, 17%, 0.95);
+        --text: hsl(var(--hue), 8%, 88%);
+        --text-sec: hsl(var(--hue), 6%, 65%);
+        --text-faint: hsl(var(--hue), 5%, 48%);
+        --border: hsl(var(--hue), 7%, 25%);
+
+        --track: hsla(0, 0%, 100%, 0.07);
+        --thumb-bg: hsl(var(--hue), 10%, 88%);
+
+        --success: hsl(145, 35%, 55%);
+        --warn: hsl(35, 60%, 60%);
+        --err: hsl(0, 55%, 66%);
+        --err-hover: hsl(0, 60%, 76%);
+    }
 }
 
 * {
@@ -110,12 +134,12 @@ body {
     justify-content: center;
     cursor: pointer;
     transition: all 0.2s;
-    background: hsla(0, 50%, 55%, 0.12);
-    color: hsla(0, 50%, 55%, 0.75);
+    background: color-mix(in srgb, var(--err) 12%, transparent);
+    color: color-mix(in srgb, var(--err) 75%, transparent);
 }
 
 .btn-power-header:hover:not(:disabled) {
-    background: hsla(0, 50%, 55%, 0.2);
+    background: color-mix(in srgb, var(--err) 20%, transparent);
 }
 
 .btn-power-header:active {
@@ -123,21 +147,21 @@ body {
 }
 
 .btn-power-header.on {
-    background: hsla(145, 40%, 42%, 0.12);
-    color: hsla(145, 40%, 42%, 0.75);
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+    color: color-mix(in srgb, var(--success) 75%, transparent);
 }
 
 .btn-power-header.on:hover {
-    background: hsla(145, 40%, 42%, 0.2);
+    background: color-mix(in srgb, var(--success) 20%, transparent);
 }
 
 .btn-power-header.off {
-    background: hsla(0, 50%, 55%, 0.12);
-    color: hsla(0, 50%, 55%, 0.75);
+    background: color-mix(in srgb, var(--err) 12%, transparent);
+    color: color-mix(in srgb, var(--err) 75%, transparent);
 }
 
 .btn-power-header.off:hover {
-    background: hsla(0, 50%, 55%, 0.2);
+    background: color-mix(in srgb, var(--err) 20%, transparent);
 }
 
 .btn-power-header.disconnected {
@@ -442,7 +466,7 @@ body:has(> .main.locked) {
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: white;
+    background: var(--thumb-bg);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
     transition: transform 0.2s;
 }
@@ -508,7 +532,7 @@ body:has(> .main.locked) {
 }
 
 .btn-mute.muted:hover {
-    color: hsl(0, 50%, 42%);
+    color: var(--err-hover);
 }
 
 .btn-mute.muted .sound-on,
@@ -535,7 +559,7 @@ body:has(> .main.locked) {
     width: 100%;
     height: 32px;
     border-radius: 16px;
-    background: hsla(0, 0%, 0%, 0.04);
+    background: var(--track);
 }
 
 .slider-track-clip {
