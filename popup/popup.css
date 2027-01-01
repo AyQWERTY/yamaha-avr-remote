@@ -354,15 +354,15 @@ body:has(> .main.locked) {
 
 /* Group-specific tints */
 .control-section.group-basic::before {
-    background: hsla(220, 50%, 55%, 0.25);
+    background: hsl(220, var(--sat), 65%);
 }
 
 .control-section.group-sound::before {
-    background: hsla(var(--hue), var(--sat), 60%, 0.25);
+    background: var(--tint);
 }
 
 .control-section.group-tone::before {
-    background: hsla(30, 55%, 55%, 0.25);
+    background: hsl(30, var(--sat), 65%);
 }
 
 .control-section h2 {
