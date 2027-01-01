@@ -1,4 +1,10 @@
-import { sendMessage, setStatus } from "./utils.js";
+import {
+  hideCommandError,
+  sendCommand,
+  sendMessage,
+  setStatus,
+  showCommandError,
+} from "./utils.js";
 import {
   state,
   resetState,
@@ -123,8 +129,10 @@ export async function refresh(delay = 0) {
   const ok = await api.fetchStatus(isCurrent);
   if (!isCurrent()) return false;
   if (!ok) {
-    // The receiver accepts no other command while it reads a list.
-    if (isListBusy()) return false;
+    // Only automatic polls count, so that quick clicks during a short network
+    // failure do not disconnect. The receiver does not answer a poll while it
+    // reads a list.
+    if (delay || isListBusy()) return false;
     failedPolls += 1;
     if (failedPolls >= 3) {
       state.connected = false;
@@ -139,6 +147,31 @@ export async function refresh(delay = 0) {
   if (!isCurrent()) return false;
   updateNowPlayingUI(state.nowPlaying);
   return true;
+}
+
+/**
+ * Send a command, show its failure, and resync the UI in both cases, because a
+ * control already shows the new value when the receiver refuses it.
+ * @param {Object} message
+ * @param {Object} [options]
+ * @param {number} [options.settleDelay]
+ * @param {() => Promise<void>} [options.onAccepted] - Runs before the resync if
+ * the receiver accepted the command and the connection is still the same.
+ */
+async function runCommand(
+  message,
+  { settleDelay = SETTLE_DELAY, onAccepted } = {},
+) {
+  const gen = connectionGen;
+  hideCommandError();
+  try {
+    await sendCommand(message);
+    if (isCurrentConnection(gen)) await onAccepted?.();
+  } catch (err) {
+    console.warn(`[${message.action}]`, err.message);
+    if (isCurrentConnection(gen)) showCommandError(err);
+  }
+  if (isCurrentConnection(gen)) await refresh(settleDelay);
 }
 
 function startAutoRefresh() {
@@ -263,13 +296,11 @@ async function loadAlbumArt(path, artId) {
   }
 }
 
-async function sendNetUsbPlayback(playback) {
-  try {
-    await sendMessage({ action: "setNetUsbPlayback", playback });
-    await refresh(PLAYBACK_SETTLE_DELAY);
-  } catch (err) {
-    console.warn("[playback]", err.message);
-  }
+function sendNetUsbPlayback(playback) {
+  return runCommand(
+    { action: "setNetUsbPlayback", playback },
+    { settleDelay: PLAYBACK_SETTLE_DELAY },
+  );
 }
 
 function initNowPlaying() {
@@ -314,15 +345,10 @@ function updatePowerUI(status) {
 
 function initPowerButton() {
   const headerBtn = document.getElementById("powerToggleHeader");
-  headerBtn.addEventListener("click", async () => {
+  headerBtn.addEventListener("click", () => {
     if (headerBtn.disabled) return;
     const newPower = state.power === "ON" ? "standby" : "on";
-    try {
-      await sendMessage({ action: "sendPowerCommand", power: newPower });
-      await refresh(SETTLE_DELAY);
-    } catch (err) {
-      console.warn("[power]", err.message);
-    }
+    runCommand({ action: "sendPowerCommand", power: newPower });
   });
 }
 
@@ -422,33 +448,21 @@ function initVolumeButtons() {
       }, 100);
     }
   });
-  volumeSliderEl.addEventListener("mouseup", async () => {
+  volumeSliderEl.addEventListener("mouseup", () => {
     if (!dragging) return;
     dragging = false;
     lastSendRaw = -1;
     clearTimeout(sendTimer);
     const raw = sliderToRaw(parseFloat(volumeSliderEl.value));
     updateVolumeDisplay(raw);
-
-    try {
-      await sendMessage({ action: "sendVolume", volume: raw });
-      await refresh(SETTLE_DELAY);
-    } catch (err) {
-      console.warn("[volumeSlider]", err.message);
-    }
+    runCommand({ action: "sendVolume", volume: raw });
   });
-  volumeSliderEl.addEventListener("touchend", async () => {
+  volumeSliderEl.addEventListener("touchend", () => {
     if (!dragging) return;
     dragging = false;
     const raw = sliderToRaw(parseFloat(volumeSliderEl.value));
     updateVolumeDisplay(raw);
-
-    try {
-      await sendMessage({ action: "sendVolume", volume: raw });
-      await refresh(SETTLE_DELAY);
-    } catch (err) {
-      console.warn("[volumeSlider]", err.message);
-    }
+    runCommand({ action: "sendVolume", volume: raw });
   });
 
   // Slider input: instant UI feedback + gradient fill
@@ -498,14 +512,8 @@ function updateMuteUI() {
 
 function initMuteToggle() {
   const muteBtn = document.getElementById("muteToggle");
-  muteBtn.addEventListener("click", async () => {
-    const newMuted = !state.mute;
-    try {
-      await sendMessage({ action: "setMute", enable: newMuted });
-      await refresh(SETTLE_DELAY);
-    } catch (err) {
-      console.warn("[mute]", err.message);
-    }
+  muteBtn.addEventListener("click", () => {
+    runCommand({ action: "setMute", enable: !state.mute });
   });
 }
 
@@ -513,16 +521,8 @@ function initMuteToggle() {
 
 function initInputSelect() {
   const inputSelectEl = document.getElementById("inputSelect");
-  inputSelectEl.addEventListener("change", async () => {
-    try {
-      await sendMessage({
-        action: "setInputSource",
-        input: inputSelectEl.value,
-      });
-      await refresh(SETTLE_DELAY);
-    } catch (err) {
-      console.warn("[inputSelect]", err.message);
-    }
+  inputSelectEl.addEventListener("change", () => {
+    runCommand({ action: "setInputSource", input: inputSelectEl.value });
   });
 }
 
@@ -646,34 +646,25 @@ function initStraightToggle() {
   const btn = document.getElementById("straightToggle");
   btn.addEventListener("click", async () => {
     const isActive = btn.classList.contains("active");
-    try {
-      if (!isActive) {
-        await sendMessage({ action: "setSoundProgram", program: "straight" });
-      } else {
-        const stored = await getLastSoundProgram();
-        if (!stored) return;
-        await sendMessage({ action: "setSoundProgram", program: stored });
-      }
-      await refresh(SETTLE_DELAY);
-    } catch (err) {
-      console.warn("[straightToggle]", err.message);
-    }
+    const program = isActive ? await getLastSoundProgram() : "straight";
+    if (!program) return;
+    runCommand({ action: "setSoundProgram", program });
   });
 }
 
 function initSoundProgramSelect() {
   const select = document.getElementById("soundProgramSelect");
-  select.addEventListener("change", async () => {
-    const gen = connectionGen;
-    try {
-      await sendMessage({ action: "setSoundProgram", program: select.value });
-      if (!isCurrentConnection(gen)) return;
-      await saveLastSoundProgram(select.value);
-      unlockStraightToggle();
-      await refresh(SETTLE_DELAY);
-    } catch (err) {
-      console.warn("[soundProgramSelect]", err.message);
-    }
+  select.addEventListener("change", () => {
+    const program = select.value;
+    runCommand(
+      { action: "setSoundProgram", program },
+      {
+        onAccepted: async () => {
+          await saveLastSoundProgram(program);
+          unlockStraightToggle();
+        },
+      },
+    );
   });
 }
 
@@ -682,11 +673,7 @@ function initSoundProgramSelect() {
 function toggleFeature(feature, action, btnId) {
   const btn = document.getElementById(btnId);
   const newState = !btn.classList.contains("active");
-  sendMessage({ action, [feature]: newState })
-    .then(() => refresh(SETTLE_DELAY))
-    .catch((err) => {
-      console.warn(`[toggleFeature] ${feature}:`, err.message);
-    });
+  runCommand({ action, [feature]: newState });
 }
 
 function initExtraBassToggle() {
@@ -797,15 +784,9 @@ function initToneSlider(action, sliderId, valueId, labelId) {
   });
 
   // Final value on release
-  slider.addEventListener("change", async () => {
+  slider.addEventListener("change", () => {
     clearTimeout(sendTimer);
-    const val = parseFloat(slider.value);
-    try {
-      await sendMessage({ action, value: val });
-      await refresh(SETTLE_DELAY);
-    } catch (err) {
-      console.warn(`[tone ${action}]`, err.message);
-    }
+    runCommand({ action, value: parseFloat(slider.value) });
   });
 
   // Hover -> show RESET, click -> reset to 0
@@ -813,15 +794,10 @@ function initToneSlider(action, sliderId, valueId, labelId) {
     labelEl.textContent = "RESET";
   });
   labelEl.addEventListener("mouseleave", restoreLabel);
-  labelEl.addEventListener("click", async () => {
+  labelEl.addEventListener("click", () => {
     slider.value = 0;
     valueEl.textContent = "0 dB";
-    try {
-      await sendMessage({ action, value: 0 });
-      await refresh(SETTLE_DELAY);
-    } catch (err) {
-      console.warn(`[tone ${action} reset]`, err.message);
-    }
+    runCommand({ action, value: 0 });
   });
 }
 

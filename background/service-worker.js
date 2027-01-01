@@ -6,6 +6,7 @@ const BASE_URL = "http://";
 // Chrome terminates a worker when a fetch response takes more than 30 s, so a
 // longer timeout would never fire there.
 const LIST_TIMEOUT_MS = 29000;
+const REQUEST_TIMEOUT_MS = 5000;
 
 /**
  * Get the stored IP address of the Yamaha receiver.
@@ -32,18 +33,38 @@ function buildUrl(ip, path) {
 }
 
 /**
- * Generic API request to the Yamaha receiver (JSON format).
+ * Send an API request to the Yamaha receiver at once (JSON format).
  * @param {string} path - The API path (e.g., '/YamahaExtendedControl/v1/main/getStatus')
+ * @param {number} timeoutMs
  * @param {RequestInit} [options] - fetch options, a GET request by default.
  * @returns {Promise<Object>} Parsed JSON response.
  */
-function fetchYamahaApi(path, options = { method: "GET" }) {
+function requestYamahaApi(path, timeoutMs, options) {
   return getYamahaIp()
-    .then((ip) => fetch(buildUrl(ip, path), options))
+    .then((ip) =>
+      fetch(buildUrl(ip, path), {
+        ...options,
+        signal: AbortSignal.timeout(timeoutMs),
+      }),
+    )
     .then((response) => {
       if (!response.ok) throw new Error("HTTP " + response.status);
       return response.json();
+    })
+    .catch((err) => {
+      if (err.name === "TimeoutError") throw new Error("Request timed out.");
+      throw err;
     });
+}
+
+/**
+ * Generic API request. It waits for the running list request, because the
+ * receiver accepts nothing else meanwhile and the timeout would pass.
+ * @param {string} path
+ * @returns {Promise<Object>} Parsed JSON response.
+ */
+function fetchYamahaApi(path) {
+  return lastListRequest.then(() => requestYamahaApi(path, REQUEST_TIMEOUT_MS));
 }
 
 /**
@@ -274,13 +295,11 @@ let lastListRequest = Promise.resolve();
 
 function fetchListApi(path, options) {
   const result = lastListRequest.then(() =>
-    fetchYamahaApi(`/YamahaExtendedControl/v1/netusb/${path}`, {
-      ...options,
-      signal: AbortSignal.timeout(LIST_TIMEOUT_MS),
-    }).catch((err) => {
-      if (err.name === "TimeoutError") throw new Error("Request timed out.");
-      throw err;
-    }),
+    requestYamahaApi(
+      `/YamahaExtendedControl/v1/netusb/${path}`,
+      LIST_TIMEOUT_MS,
+      options,
+    ),
   );
   lastListRequest = result.catch(() => {});
   return result;

@@ -8,6 +8,18 @@ export async function sendMessage(message) {
   return response;
 }
 
+/** The receiver answered with an error code, so it did not act on the command. */
+class CommandRefusedError extends Error {}
+
+/** Send a command and throw if the receiver does not accept it. */
+export async function sendCommand(message) {
+  const response = await sendMessage(message);
+  const code = response?.data?.response_code;
+  if (code !== 0) {
+    throw new CommandRefusedError(`Command refused (code ${code})`);
+  }
+}
+
 export function isValidIp(ip) {
   const parts = ip.split(".");
   if (parts.length !== 4) return false;
@@ -61,6 +73,33 @@ export async function removeOtherOrigins(ip) {
   });
 }
 
+const COMMAND_ERROR_MS = 4000;
+let commandErrorTimer = null;
+
+export function hideCommandError() {
+  clearTimeout(commandErrorTimer);
+  document.getElementById("commandError").hidden = true;
+  document.getElementById("connectionStatus").hidden = false;
+}
+
+/**
+ * Show a failed command in place of the footer status for a few seconds.
+ * Any status other than "connected" matters more and stays visible.
+ */
+export function showCommandError(err) {
+  const status = document.getElementById("connectionStatus");
+  if (!status.classList.contains("connected")) return;
+  hideCommandError();
+  const el = document.getElementById("commandError");
+  el.textContent =
+    err instanceof CommandRefusedError
+      ? err.message
+      : "No response from the receiver";
+  el.hidden = false;
+  status.hidden = true;
+  commandErrorTimer = setTimeout(hideCommandError, COMMAND_ERROR_MS);
+}
+
 /**
  * Set the footer status text, its tooltip, and the page lock.
  * The page stays locked (blurred, not clickable, not focusable) until the
@@ -68,6 +107,7 @@ export async function removeOtherOrigins(ip) {
  * An 'error' status keeps its previous tooltip, which the caller sets.
  */
 export function setStatus(text, className) {
+  hideCommandError();
   const el = document.getElementById("connectionStatus");
   if (el) {
     el.textContent = text;
