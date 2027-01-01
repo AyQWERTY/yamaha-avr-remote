@@ -12,6 +12,7 @@ A Firefox and Chrome extension that turns the browser into a remote for your Yam
 - Power on / standby
 - Volume slider with dB display and mute
 - Input source selection (list pulled from the receiver)
+- Net Radio: search stations, browse folders and play a station
 - Sound programs and Straight mode
 - Bass, treble and subwoofer tone controls
 - Extra Bass and Enhancer toggles

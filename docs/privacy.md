@@ -17,6 +17,8 @@ This data is not synced or uploaded.
 
 The extension connects only to the IP address that you enter, and only after you allow access to it. It sends the commands you choose, such as power, volume and input. It reads the receiver's current state, including the artist, track and album art for net/USB sources. The state is shown in the popup. The track information is not stored.
 
+When you search for a radio station, the extension sends the search text to the receiver and reads the station list from it. The receiver gets the stations from its own internet radio service. The extension does not contact that service and does not store the search text or the results.
+
 The connection uses HTTP without encryption, because the receiver's control interface does not support HTTPS.
 
 ## What the extension shares

@@ -7,6 +7,7 @@ What you can do
 - Turn the receiver on or put it in standby
 - Set the volume in dB and mute the sound
 - Switch inputs
+- Search Net Radio stations and play them
 - Select sound programs and Straight mode
 - Adjust bass, treble and subwoofer levels
 - Toggle Extra Bass and Enhancer
