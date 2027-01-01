@@ -346,13 +346,12 @@ body:has(> .main.locked) {
     flex: 1;
 }
 
+/* Flex would give the select more room than the toggle, because its padding
+   counts on top of an equal share. The grid keeps both rows of toggles aligned. */
 .sound-row {
-    display: flex;
-    gap: 10px;
-}
-
-.sound-row > * {
-    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
 }
 
 .input-row {
@@ -411,8 +410,8 @@ body:has(> .main.locked) {
     position: absolute;
     top: 3px;
     left: 3px;
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: white;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
